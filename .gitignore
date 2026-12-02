@@ -45,3 +45,6 @@ next-env.d.ts
 
 # supabase
 supabase/.temp/
+
+# Generated user guide (contains tester login)
+docs/guide/

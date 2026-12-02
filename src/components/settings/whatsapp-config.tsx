@@ -92,6 +92,7 @@ export function WhatsAppConfig() {
   const [wabaId, setWabaId] = useState('');
   const [accessToken, setAccessToken] = useState('');
   const [verifyToken, setVerifyToken] = useState('');
+  const [appSecret, setAppSecret] = useState('');
   const [pin, setPin] = useState('');
   const [tokenEdited, setTokenEdited] = useState(false);
   const [verifyEdited, setVerifyEdited] = useState(false);
@@ -158,6 +159,7 @@ export function WhatsAppConfig() {
         // value, which is enough to know one exists. Show a mask instead of
         // an empty box so nobody concludes the token was never saved.
         setVerifyToken(data.verify_token ? MASKED_TOKEN : '');
+        setAppSecret(data.app_secret ? MASKED_TOKEN : '');
         setVerifyEdited(false);
         setPin('');
         setTokenEdited(false);
@@ -170,6 +172,7 @@ export function WhatsAppConfig() {
         setWabaId('');
         setAccessToken('');
         setVerifyToken('');
+        setAppSecret('');
         setPin('');
         setTokenEdited(false);
         setVerifyEdited(false);
@@ -291,6 +294,10 @@ export function WhatsAppConfig() {
         verifyToken.trim() &&
         verifyToken.trim() !== MASKED_TOKEN
           ? { verify_token: verifyToken.trim() }
+          : {}),
+        // Same rule: only sent when typed, so a blank field keeps the stored one.
+        ...(appSecret.trim() && appSecret.trim() !== MASKED_TOKEN
+          ? { app_secret: appSecret.trim() }
           : {}),
         // Optional — only sent when the user filled it in. The server
         // requires it on first save or when changing numbers; for a
@@ -811,6 +818,29 @@ export function WhatsAppConfig() {
                 {config?.verify_token && !verifyEdited
                   ? t('webhookVerifyTokenSaved')
                   : t('webhookVerifyTokenHint')}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-muted-foreground">
+                {t('appSecret')}
+                <span className="ml-1 text-muted-foreground">{t('optional')}</span>
+              </Label>
+              <Input
+                type="password"
+                autoComplete="off"
+                placeholder={t('appSecretPlaceholder')}
+                value={appSecret}
+                onChange={(e) => setAppSecret(e.target.value)}
+                onFocus={() => {
+                  if (appSecret === MASKED_TOKEN) setAppSecret('');
+                }}
+                className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+              />
+              <p className="text-xs text-muted-foreground">
+                {config?.app_secret && appSecret === MASKED_TOKEN
+                  ? t('appSecretSaved')
+                  : t('appSecretHint')}
               </p>
             </div>
 

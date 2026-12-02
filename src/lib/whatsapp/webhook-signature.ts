@@ -39,7 +39,7 @@ export function parseAppSecrets(raw: string | undefined): string[] {
     .filter((s) => s.length > 0)
 }
 
-function signatureMatches(rawBody: string, signatureHeader: string, secret: string): boolean {
+export function signatureMatches(rawBody: string, signatureHeader: string, secret: string): boolean {
   const expected =
     'sha256=' +
     crypto.createHmac('sha256', secret).update(rawBody).digest('hex')
@@ -77,6 +77,51 @@ export function verifyMetaWebhookSignature(
     if (signatureMatches(rawBody, signatureHeader, secret)) ok = true
   }
   return ok
+}
+
+/**
+ * Unique `metadata.phone_number_id` values in a webhook payload. Used to
+ * find per-account app secrets when META_APP_SECRET does not match. The
+ * body is still unverified here: the ids only pick which secrets to try.
+ */
+export function payloadPhoneNumberIds(rawBody: string): string[] {
+  let body: unknown
+  try {
+    body = JSON.parse(rawBody)
+  } catch {
+    return []
+  }
+  const ids = new Set<string>()
+  const entries = (body as { entry?: unknown })?.entry
+  if (!Array.isArray(entries)) return []
+  for (const entry of entries) {
+    const changes = (entry as { changes?: unknown })?.changes
+    if (!Array.isArray(changes)) continue
+    for (const change of changes) {
+      const id = (change as { value?: { metadata?: { phone_number_id?: unknown } } })?.value?.metadata?.phone_number_id
+      if (typeof id === 'string' && id) ids.add(id)
+    }
+  }
+  return [...ids]
+}
+
+/**
+ * Per-account fallback. Valid only when every phone number in the payload
+ * has a stored secret and the signature matches each one. A forger who
+ * knows one account's secret cannot smuggle in another account's number.
+ */
+export function verifyWithAccountSecrets(
+  rawBody: string,
+  signatureHeader: string | null,
+  ids: string[],
+  secretsById: Map<string, string | null>,
+): boolean {
+  if (!signatureHeader?.startsWith('sha256=')) return false
+  if (ids.length === 0) return false
+  return ids.every((id) => {
+    const secret = secretsById.get(id)
+    return !!secret && signatureMatches(rawBody, signatureHeader, secret)
+  })
 }
 
 export function verifyTokenMatches(stored: string, presented: string): boolean {
