@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { addContactTag, deleteContactTag } from '@/lib/contacts/tag-api';
 import { useAuth } from '@/hooks/use-auth';
 import { formatCurrency } from '@/lib/currency';
 import { toast } from 'sonner';
-import type { Contact, Tag, ContactTag, ContactNote, CustomField, ContactCustomValue, Deal, MessageTemplate } from '@/types';
+import type { Contact, Tag, ContactNote, CustomField, Deal, MessageTemplate } from '@/types';
 import {
   TemplatePicker,
   type TemplateSendValues,
@@ -18,28 +18,13 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Phone,
-  Mail,
-  Building2,
-  Copy,
-  Check,
-  Loader2,
-  Plus,
-  Trash2,
-  Save,
-  X,
-  DollarSign,
-  LayoutTemplate,
-} from 'lucide-react';
+import { PhoneIcon as Phone, EnvelopeIcon as Mail, BuildingsIcon as Building2, CheckIcon as Check, CircleNotchIcon as Loader2, PlusIcon as Plus, TrashIcon as Trash2, XIcon as X, LayoutIcon as LayoutTemplate, CaretUpIcon, CaretDownIcon, ChatCircleIcon, CalendarBlankIcon, UserIcon, SlidersHorizontalIcon, NotePencilIcon, HandshakeIcon } from "@phosphor-icons/react";
+import { Chip, Panel } from '@/components/ef';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import Link from 'next/link';
+import { fallbackTint } from '@/lib/avatar-tint';
 import { useLocale, useTranslations } from 'next-intl';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
@@ -50,6 +35,45 @@ interface ContactDetailViewProps {
   onOpenChange: (open: boolean) => void;
   contactId: string | null;
   onUpdated: () => void;
+  /** Move to the previous / next row of the list behind the drawer. */
+  onPrev?: () => void;
+  onNext?: () => void;
+}
+
+const DRAWER_WIDTH_KEY = 'efchat:contact-drawer-width';
+const DRAWER_MIN = 420;
+
+/** Remembered drawer width, clamped to the window so it never covers the list fully. */
+function useDrawerWidth() {
+  const [width, setWidth] = useState(560);
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(DRAWER_WIDTH_KEY));
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (saved >= DRAWER_MIN) setWidth(saved);
+    } catch {
+      // storage blocked: keep the default
+    }
+  }, []);
+  const dragging = useRef(false);
+  const onPointerDown = (e: React.PointerEvent) => {
+    dragging.current = true;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!dragging.current) return;
+    const max = window.innerWidth - 240;
+    setWidth(Math.round(Math.min(max, Math.max(DRAWER_MIN, window.innerWidth - e.clientX))));
+  };
+  const onPointerUp = () => {
+    dragging.current = false;
+    try {
+      localStorage.setItem(DRAWER_WIDTH_KEY, String(width));
+    } catch {
+      // ignore
+    }
+  };
+  return { width, handle: { onPointerDown, onPointerMove, onPointerUp } };
 }
 
 export function ContactDetailView({
@@ -57,7 +81,10 @@ export function ContactDetailView({
   onOpenChange,
   contactId,
   onUpdated,
+  onPrev,
+  onNext,
 }: ContactDetailViewProps) {
+  const drawer = useDrawerWidth();
   const t = useTranslations('Contacts.detailView');
   const locale = useLocale();
   const supabase = createClient();
@@ -65,7 +92,6 @@ export function ContactDetailView({
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
 
   // Send template — lets the business initiate (or re-open) a conversation
   // with this contact by sending an approved template. The send route
@@ -99,6 +125,9 @@ export function ContactDetailView({
 
   // Deals tab
   const [deals, setDeals] = useState<Deal[]>([]);
+  // Conversation summary for the overview: latest chat, messages in 30 days.
+  const [activity, setActivity] = useState<{ conversationId: string | null; lastAt: string | null; messages30: number } | null>(null);
+  const [recent, setRecent] = useState<{ id: string; content_text: string | null; sender_type: string; created_at: string }[]>([]);
   const [loadingDeals, setLoadingDeals] = useState(false);
 
   const fetchContact = useCallback(async () => {
@@ -184,22 +213,54 @@ export function ContactDetailView({
     setLoadingDeals(false);
   }, [contactId, supabase]);
 
+  const fetchActivity = useCallback(async () => {
+    if (!contactId) return;
+    const { data: convs, error } = await supabase
+      .from('conversations')
+      .select('id, last_message_at')
+      .eq('contact_id', contactId)
+      .order('last_message_at', { ascending: false, nullsFirst: false });
+    if (error) {
+      console.error('[contact-drawer] activity failed', { contactId, message: error.message });
+      setActivity({ conversationId: null, lastAt: null, messages30: 0 });
+      return;
+    }
+    const ids = (convs ?? []).map((c) => c.id);
+    let messages30 = 0;
+    if (ids.length) {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { count } = await supabase
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .in('conversation_id', ids)
+        .gte('created_at', since);
+      messages30 = count ?? 0;
+    }
+    setActivity({ conversationId: ids[0] ?? null, lastAt: convs?.[0]?.last_message_at ?? null, messages30 });
+    if (ids[0]) {
+      const { data: last } = await supabase
+        .from('messages')
+        .select('id, content_text, sender_type, created_at')
+        .eq('conversation_id', ids[0])
+        .order('created_at', { ascending: false })
+        .limit(3);
+      setRecent((last ?? []).reverse());
+    } else {
+      setRecent([]);
+    }
+  }, [contactId, supabase]);
+
   useEffect(() => {
     if (open && contactId) {
+      fetchActivity();
       fetchContact();
       fetchTags();
       fetchNotes();
       fetchCustomFields();
       fetchDeals();
     }
-  }, [open, contactId, fetchContact, fetchTags, fetchNotes, fetchCustomFields, fetchDeals]);
+  }, [open, contactId, fetchContact, fetchTags, fetchNotes, fetchCustomFields, fetchDeals, fetchActivity]);
 
-  async function copyPhone() {
-    if (!contact) return;
-    await navigator.clipboard.writeText(contactHandle(contact));
-    setCopiedPhone(true);
-    setTimeout(() => setCopiedPhone(false), 2000);
-  }
 
   async function saveDetails() {
     if (!contactId || !editPhone.trim()) {
@@ -395,370 +456,200 @@ export function ContactDetailView({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        style={{ '--drawer-w': `${drawer.width}px` } as React.CSSProperties}
+        overlayClassName="bg-black/10 supports-backdrop-filter:backdrop-blur-none"
+        className="bg-popover border-border text-popover-foreground p-0 data-[side=right]:w-full data-[side=right]:sm:w-(--drawer-w) data-[side=right]:sm:max-w-none"
       >
+        {/* Drag the left edge to resize (desktop). */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t('resize')}
+          {...drawer.handle}
+          className="absolute inset-y-0 left-0 z-10 hidden w-1.5 cursor-col-resize hover:bg-primary/40 sm:block"
+        />
         {loading || !contact ? (
           <div className="flex items-center justify-center h-full">
             <Loader2 className="size-6 animate-spin text-primary" />
           </div>
         ) : (
-          <div className="flex flex-col h-full">
-            {/* Header */}
-            <SheetHeader className="p-4 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <Avatar className="size-12 bg-muted border border-border">
-                  <AvatarFallback className="bg-primary/10 text-primary text-sm font-medium">
-                    {getInitials(contact.name)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <SheetTitle className="text-popover-foreground truncate">
-                    {contact.name || t('unnamed')}
-                  </SheetTitle>
-                  <SheetDescription className="text-muted-foreground text-xs mt-0.5">
-                    {t('contactDetailsDesc')}
+          <div className="flex h-full min-h-0 flex-col">
+            {/* One sheet, no tabs: header with actions, profile (edit in place), activity. */}
+            <SheetHeader className="shrink-0 gap-0 border-b border-line bg-card p-0">
+              <div className="flex items-center gap-1 px-4 pt-3 pr-14">
+                {(onPrev || onNext) && (
+                  <>
+                    <Button variant="outline" size="icon-sm" onClick={onPrev} disabled={!onPrev} aria-label={t('prevRecord')}>
+                      <CaretUpIcon />
+                    </Button>
+                    <Button variant="outline" size="icon-sm" onClick={onNext} disabled={!onNext} aria-label={t('nextRecord')}>
+                      <CaretDownIcon />
+                    </Button>
+                  </>
+                )}
+                <span className="ml-2 truncate text-sm text-muted-foreground">{t('crumbContacts')}</span>
+              </div>
+              <div className="flex items-start gap-4 px-5 pt-4 pb-4">
+                <span className={`flex size-14 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${fallbackTint(contact.name || contact.phone)}`}>
+                  {getInitials(contact.name)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <SheetTitle className="truncate text-2xl font-normal tracking-tight">{contact.name || t('unnamed')}</SheetTitle>
+                  <SheetDescription className="mt-0.5 truncate text-[15px] text-muted-foreground">
+                    {[contact.company, contactHandle(contact)].filter(Boolean).join(' · ')}
                   </SheetDescription>
-                  <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-muted-foreground">
-                    <button
-                      onClick={copyPhone}
-                      className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <Phone className="size-3" />
-                      {contactHandle(contact)}
-                      {copiedPhone ? (
-                        <Check className="size-3 text-primary" />
-                      ) : (
-                        <Copy className="size-3" />
-                      )}
-                    </button>
-                    {contact.email && (
-                      <span className="flex items-center gap-1">
-                        <Mail className="size-3" />
-                        {contact.email}
-                      </span>
-                    )}
-                    {contact.company && (
-                      <span className="flex items-center gap-1">
-                        <Building2 className="size-3" />
-                        {contact.company}
-                      </span>
-                    )}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    {activity?.lastAt && <Chip tone="good" dot>{t('chipActive')}</Chip>}
+                    {contactTagIds.map((id) => {
+                      const tag = allTags.find((x) => x.id === id);
+                      return tag ? (
+                        <button key={id} type="button" onClick={() => toggleTag(id)} disabled={savingTags} title={t('removeTag')} className="group">
+                          <Chip>
+                            <span className="size-1.5 rounded-full" style={{ backgroundColor: tag.color }} />
+                            {tag.name}
+                            <X className="size-3 opacity-40 group-hover:opacity-100" />
+                          </Chip>
+                        </button>
+                      ) : null;
+                    })}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className="inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs text-muted-foreground ring-1 ring-dashed ring-line hover:text-foreground">
+                        <Plus className="size-3" />
+                        {t('addTag')}
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-52">
+                        {allTags.map((tag) => (
+                          <DropdownMenuItem key={tag.id} onClick={() => toggleTag(tag.id)}>
+                            <span className="size-2 rounded-full" style={{ backgroundColor: tag.color }} />
+                            <span className="flex-1">{tag.name}</span>
+                            {contactTagIds.includes(tag.id) && <Check className="size-3.5" />}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               </div>
-              <div className="mt-3">
-                <Button
-                  size="sm"
-                  onClick={() => setTemplatePickerOpen(true)}
-                  disabled={sendingTemplate}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  {sendingTemplate ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <LayoutTemplate className="size-4" />
-                  )}
+              <div className="flex flex-wrap gap-2 px-5 pb-5">
+                {activity?.conversationId ? (
+                  <Button render={<Link href={`/inbox?c=${activity.conversationId}`} />} nativeButton={false}>
+                    <ChatCircleIcon className="size-4" />
+                    {t('openChat')}
+                  </Button>
+                ) : null}
+                <Button variant="outline" onClick={() => setTemplatePickerOpen(true)} disabled={sendingTemplate}>
+                  {sendingTemplate ? <Loader2 className="size-4 animate-spin" /> : <LayoutTemplate className="size-4" />}
                   {t('sendTemplateBtn')}
                 </Button>
               </div>
             </SheetHeader>
 
-            {/* Tabs */}
-            <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
-              <TabsList className="bg-muted/50 border-b border-border mx-4 mt-3">
-                <TabsTrigger
-                  value="details"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
-                  {t('tabs.details')}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="tags"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
-                  {t('tabs.tags')}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="notes"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
-                  {t('tabs.notes')}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="custom"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
-                  {t('tabs.custom')}
-                </TabsTrigger>
-                <TabsTrigger
-                  value="deals"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
-                >
-                  {t('tabs.deals')}
-                </TabsTrigger>
-              </TabsList>
-
-              {/* Details Tab */}
-              <TabsContent value="details" className="flex-1 overflow-y-auto px-4 py-3">
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">{t('name')}</Label>
-                    <Input
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background p-4">
+              <Panel icon={UserIcon} iconTone="blue" title={t('profileTitle')} flush>
+                <div className="space-y-0.5 p-3">
+                  <InlineRow icon={UserIcon} label={t('name')} value={editName} onChange={setEditName} onCommit={saveDetails} placeholder={t('unnamed')} />
+                  <InlineRow icon={Phone} label={t('phone')} value={editPhone} onChange={setEditPhone} onCommit={saveDetails} />
+                  <InlineRow icon={Mail} label={t('email')} value={editEmail} onChange={setEditEmail} onCommit={saveDetails} placeholder="—" />
+                  <InlineRow icon={Building2} label={t('company')} value={editCompany} onChange={setEditCompany} onCommit={saveDetails} placeholder="—" />
+                  {customFields.map((field) => (
+                    <InlineRow
+                      key={field.id}
+                      icon={SlidersHorizontalIcon}
+                      label={field.field_name}
+                      value={customValues[field.id] ?? ''}
+                      onChange={(v) => setCustomValues((prev) => ({ ...prev, [field.id]: v }))}
+                      onCommit={saveCustomFields}
+                      placeholder="—"
                     />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">
-                      {t('phone')} <span className="text-red-400">*</span>
-                    </Label>
-                    <Input
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">{t('email')}</Label>
-                    <Input
-                      value={editEmail}
-                      onChange={(e) => setEditEmail(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-muted-foreground text-xs">{t('company')}</Label>
-                    <Input
-                      value={editCompany}
-                      onChange={(e) => setEditCompany(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
-                    />
-                  </div>
-                  <Button
-                    onClick={saveDetails}
-                    disabled={savingDetails}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground w-full"
-                    size="sm"
-                  >
-                    {savingDetails ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Save className="size-3.5" />
-                    )}
-                    {t('saveChangesBtn')}
-                  </Button>
+                  ))}
                 </div>
-              </TabsContent>
+                <p className="flex items-center gap-2 border-t border-line px-5 py-3 text-xs text-muted-foreground">
+                  <CalendarBlankIcon className="size-3.5" />
+                  {t('knownSince')} {new Date(contact.created_at).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}
+                </p>
+              </Panel>
 
-              {/* Tags Tab */}
-              <TabsContent value="tags" className="flex-1 overflow-y-auto px-4 py-3">
-                <div className="space-y-3">
-                  <p className="text-xs text-muted-foreground">
-                    {t('tagsTab.clickTagDesc')}
-                  </p>
-                  {allTags.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      {t('tagsTab.noTagsAvailable')}
-                    </p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {allTags.map((tag) => {
-                        const selected = contactTagIds.includes(tag.id);
-                        return (
-                          <button
-                            key={tag.id}
-                            onClick={() => toggleTag(tag.id)}
-                            disabled={savingTags}
-                            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
-                              selected
-                                ? 'ring-2 ring-primary ring-offset-1 ring-offset-border'
-                                : 'opacity-50 hover:opacity-80'
-                            }`}
-                            style={{
-                              backgroundColor: tag.color + '20',
-                              color: tag.color,
-                            }}
+              <Panel
+                icon={ChatCircleIcon}
+                iconTone="good"
+                title={t('recentTitle')}
+                count={activity?.lastAt ? activity.messages30 : undefined}
+              >
+                {recent.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">{t('activityNone')}</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {recent.map((m) => {
+                      const mine = m.sender_type !== 'customer';
+                      return (
+                        <div key={m.id} className={mine ? 'flex justify-end' : 'flex'}>
+                          <p
+                            className={
+                              mine
+                                ? 'max-w-[85%] rounded-md bg-foreground px-3 py-1.5 text-sm text-background'
+                                : 'max-w-[85%] rounded-md bg-inset px-3 py-1.5 text-sm ring-1 ring-line'
+                            }
                           >
-                            {selected && <Check className="size-3 mr-1" />}
-                            {tag.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </TabsContent>
+                            {m.content_text || t('mediaMessage')}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </Panel>
 
-              {/* Notes Tab */}
-              <TabsContent value="notes" className="flex-1 flex flex-col min-h-0 px-4 py-3">
-                <div className="space-y-2 mb-3">
+              <Panel icon={NotePencilIcon} iconTone="orange" title={t('notesHeading')} count={notes.length}>
+                <div className="flex gap-2">
                   <Textarea
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
-                    placeholder={t('notesTab.placeholder')}
-                    className="bg-muted border-border text-foreground placeholder:text-muted-foreground min-h-[60px] text-sm resize-none"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void addNote();
+                    }}
+                    placeholder={t('notePlaceholder')}
+                    rows={2}
+                    className="min-h-0 resize-none"
                   />
-                  <Button
-                    onClick={addNote}
-                    disabled={!newNote.trim() || savingNote}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
-                    size="sm"
-                  >
-                    {savingNote ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Plus className="size-3.5" />
-                    )}
-                    {t('notesTab.save')}
+                  <Button size="icon" onClick={addNote} disabled={!newNote.trim() || savingNote} aria-label={t('addNoteBtn')}>
+                    {savingNote ? <Loader2 className="animate-spin" /> : <Plus />}
                   </Button>
                 </div>
-
-                <div className="flex-1 overflow-y-auto space-y-2">
-                  {loadingNotes ? (
-                    <div className="flex items-center justify-center py-8">
-                      <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : notes.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-8">
-                      {t('notesTab.noNotes')}
-                    </p>
-                  ) : (
-                    notes.map((note) => (
-                      <div
-                        key={note.id}
-                        className="rounded-lg bg-muted/50 border border-border/50 p-3 group"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm text-muted-foreground whitespace-pre-wrap flex-1">
-                            {note.note_text}
-                          </p>
-                          <button
-                            onClick={() => deleteNote(note.id)}
-                            className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-red-400 transition-all cursor-pointer shrink-0"
-                          >
+                {notes.length > 0 && (
+                  <ul className="mt-3 divide-y divide-line">
+                    {notes.slice(0, 5).map((n) => (
+                      <li key={n.id} className="group py-2.5 text-sm first:pt-0 last:pb-0">
+                        <p className="whitespace-pre-wrap">{n.note_text}</p>
+                        <p className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                          {new Date(n.created_at).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })}
+                          <button type="button" onClick={() => deleteNote(n.id)} className="opacity-0 group-hover:opacity-100 hover:text-destructive" aria-label={t('deleteNote')}>
                             <Trash2 className="size-3.5" />
                           </button>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1.5">
-                          {new Date(note.created_at).toLocaleDateString(locale, {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
                         </p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </TabsContent>
-
-              {/* Custom Fields Tab */}
-              <TabsContent value="custom" className="flex-1 overflow-y-auto px-4 py-3">
-                {loadingCustom ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="size-5 animate-spin text-muted-foreground" />
-                  </div>
-                ) : customFields.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">
-                    {t('noCustomFields')}
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {customFields.map((field) => (
-                      <div key={field.id} className="space-y-1.5">
-                        <Label className="text-muted-foreground text-xs capitalize">
-                          {field.field_name}
-                        </Label>
-                        <Input
-                          value={customValues[field.id] ?? ''}
-                          onChange={(e) =>
-                            setCustomValues((prev) => ({
-                              ...prev,
-                              [field.id]: e.target.value,
-                            }))
-                          }
-                          placeholder={t('enterCustomField', { name: field.field_name })}
-                          className="bg-muted border-border text-foreground h-8 text-sm placeholder:text-muted-foreground"
-                        />
-                      </div>
+                      </li>
                     ))}
-                    <Button
-                      onClick={saveCustomFields}
-                      disabled={savingCustom}
-                      className="bg-primary hover:bg-primary/90 text-primary-foreground w-full"
-                      size="sm"
-                    >
-                      {savingCustom ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Save className="size-3.5" />
-                      )}
-                      {t('saveCustomFieldsBtn')}
-                    </Button>
-                  </div>
+                  </ul>
                 )}
-              </TabsContent>
+              </Panel>
 
-              {/* Deals Tab */}
-              <TabsContent value="deals" className="flex-1 overflow-y-auto px-4 py-3">
-                {loadingDeals ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="size-5 animate-spin text-primary" />
-                  </div>
-                ) : deals.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">{t('dealsTab.noDeals')}</p>
+              <Panel icon={HandshakeIcon} iconTone="neutral" title={t('linkedDeals')} count={deals.length} flush>
+                {deals.length === 0 ? (
+                  <p className="p-5 text-sm text-muted-foreground">{t('noDealsYet')}</p>
                 ) : (
-                  <div className="space-y-2">
-                    {deals.map((deal) => (
-                      <div
-                        key={deal.id}
-                        className="rounded-lg border border-border bg-muted/50 p-3"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-medium text-foreground">
-                            {deal.title}
-                          </p>
-                          {deal.stage && (
-                            <span
-                              className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-                              style={{
-                                backgroundColor: `${deal.stage.color}20`,
-                                color: deal.stage.color,
-                              }}
-                            >
-                              {deal.stage.name}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <DollarSign className="size-3" />
-                            {formatCurrency(
-                              deal.value ?? 0,
-                              deal.currency || defaultCurrency,
-                            )}
-                          </span>
-                          {deal.status && deal.status !== 'open' && (
-                            <span
-                              className={
-                                deal.status === 'won'
-                                  ? 'text-primary'
-                                  : 'text-red-400'
-                              }
-                            >
-                              {deal.status}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                  <ul className="divide-y divide-line">
+                    {deals.slice(0, 4).map((d) => (
+                      <li key={d.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{d.title}</span>
+                          {d.stage && <span className="text-xs text-muted-foreground">{d.stage.name}</span>}
+                        </span>
+                        <span className="tabular-nums">{formatCurrency(Number(d.value || 0), d.currency || defaultCurrency)}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 )}
-              </TabsContent>
-            </Tabs>
+              </Panel>
+            </div>
           </div>
         )}
       </SheetContent>
@@ -769,5 +660,49 @@ export function ContactDetailView({
       onSelect={handleSendTemplate}
     />
     </>
+  );
+}
+
+/** A profile value that reads like text and turns into an input on click. Commits on blur / Enter. */
+function InlineRow({
+  icon: I,
+  label,
+  value,
+  onChange,
+  onCommit,
+  placeholder,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  onCommit: () => void;
+  placeholder?: string;
+}) {
+  const [initial, setInitial] = useState(value);
+  return (
+    <label className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-2 rounded-md px-2 py-1 hover:bg-inset">
+      <span className="flex items-center gap-2 text-sm text-muted-foreground">
+        <I className="size-4 shrink-0" />
+        <span className="truncate">{label}</span>
+      </span>
+      <input
+        value={value}
+        placeholder={placeholder}
+        onFocus={() => setInitial(value)}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => {
+          if (value !== initial) onCommit();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+          if (e.key === 'Escape') {
+            onChange(initial);
+            (e.target as HTMLInputElement).blur();
+          }
+        }}
+        className="h-8 min-w-0 rounded-md bg-transparent px-2 text-[15px] outline-none placeholder:text-muted-foreground focus:bg-card focus:ring-2 focus:ring-ring/40"
+      />
+    </label>
   );
 }

@@ -29,7 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { CheckCircle, KeyRound, Loader2, MailX } from "lucide-react";
+import { CheckCircleIcon as CheckCircle, KeyIcon as KeyRound, CircleNotchIcon as Loader2, EnvelopeSimpleIcon as MailX } from "@phosphor-icons/react";
 
 type Status = "checking" | "ready" | "expired" | "done";
 
@@ -97,7 +97,7 @@ export default function ResetPasswordPage() {
         <Card className="w-full max-w-md border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10">
-              <MailX className="h-6 w-6 text-amber-400" />
+              <MailX className="h-6 w-6 text-status-warning" />
             </div>
             <CardTitle className="text-xl text-foreground">
               {t("expiredTitle")}
@@ -176,7 +176,7 @@ export default function ResetPasswordPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {error && (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-status-critical">
                 {error}
               </div>
             )}

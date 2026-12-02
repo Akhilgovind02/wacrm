@@ -17,7 +17,7 @@ import {
 import type { Deal, PipelineStage } from "@/types";
 import { DealCard } from "./deal-card";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { PlusIcon as Plus } from "@phosphor-icons/react";
 import { useAuth } from "@/hooks/use-auth";
 import { formatCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
@@ -211,24 +211,21 @@ function StageColumn({
     // restore the flex-1 share-the-row behavior. The droppable ref is
     // on the inner messages region below — intentionally NOT here, so
     // a drag over the column header doesn't highlight the whole column.
-    <div className="flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-xl border border-border bg-card/60 p-4 lg:w-auto lg:max-w-none lg:flex-1 lg:basis-[260px] lg:shrink lg:snap-none">
-      {/* 3px colored top border — sits above the column's padding */}
+    <div className="flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col lg:w-auto lg:max-w-none lg:flex-1 lg:basis-[260px] lg:shrink lg:snap-none">
+      {/* Lane: tinted header with count, total and quick add; cards below. */}
+      <div className="flex h-full flex-col rounded-xl bg-muted/60 p-2">
       <div
-        className="-mx-4 -mt-4 h-[3px] rounded-t-xl"
-        style={{ backgroundColor: stage.color }}
-      />
-      <div className="flex items-center justify-between pt-3">
-        <h3 className="truncate text-sm font-semibold text-foreground">
-          {stage.name}
-        </h3>
-        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          {deals.length}
-        </span>
+        className="flex items-center gap-2 rounded-lg px-2.5 py-2"
+        style={{ backgroundColor: `color-mix(in srgb, ${stage.color} 16%, var(--card))` }}
+      >
+        <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ backgroundColor: stage.color }} />
+        <h3 className="truncate text-sm font-medium text-foreground">{stage.name}</h3>
+        <span className="rounded-md bg-card px-1.5 text-xs font-medium tabular-nums text-muted-foreground">{deals.length}</span>
+        <span className="ml-auto shrink-0 text-xs tabular-nums text-muted-foreground">{formatCurrency(totalValue, currency)}</span>
+        <Button variant="ghost" size="icon-xs" onClick={() => onAddDeal(stage.id)} aria-label={t("addDeal")}>
+          <Plus />
+        </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
-        {formatCurrency(totalValue, currency)}
-      </p>
-
       <div
         ref={setNodeRef}
         className={`mt-3 flex flex-1 flex-col gap-2 rounded-lg transition-all ${
@@ -238,7 +235,7 @@ function StageColumn({
         }`}
       >
         {deals.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-lg border-2 border-dashed border-border py-10 text-xs text-muted-foreground">
+          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border py-10 text-xs text-muted-foreground">
             {t("dropDealHere")}
           </div>
         ) : (
@@ -253,15 +250,7 @@ function StageColumn({
         )}
       </div>
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => onAddDeal(stage.id)}
-        className="mt-3 w-full justify-start border border-dashed border-border bg-transparent text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground"
-      >
-        <Plus className="mr-1 h-3 w-3" />
-        {t("addDeal")}
-      </Button>
+      </div>
     </div>
   );
 }

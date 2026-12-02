@@ -41,7 +41,13 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
-    "menuSignOut": "Cerrar sesión"
+    "menuSignOut": "Cerrar sesión",
+    "sectionCustomers": "Clientes",
+    "sectionEngage": "Interacción",
+    "sectionWorkspace": "Espacio de trabajo",
+    "navHome": "Inicio",
+    "navCampaigns": "Campañas",
+    "navDeals": "Negocios"
   },
   "Header": {
     "dashboard": "Panel",
@@ -60,7 +66,12 @@
     "menuSettings": "Configuración",
     "menuSignOut": "Cerrar sesión",
     "flows": "Flujos",
-    "aiAgents": "Agentes de IA"
+    "aiAgents": "Agentes de IA",
+    "crumbNew": "Nuevo",
+    "crumbEdit": "Editar",
+    "crumbLogs": "Registros",
+    "crumbRuns": "Ejecuciones",
+    "crumbDetails": "Detalles"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -318,7 +329,8 @@
         },
         "previewTitle": "Aquí aparecerán tus cifras",
         "previewHint": "Cuando los clientes empiecen a escribirte, esta página mostrará quién espera, lo rápido que responde tu equipo y cómo van tus negocios y campañas.",
-        "previewAction": "Abrir bandeja de entrada"
+        "previewAction": "Abrir bandeja de entrada",
+        "skip": "Omitir"
       },
       "duration": {
         "seconds": "{value} s",
@@ -327,6 +339,66 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "today": {
+        "waitingOnYou": "Esperando tu respuesta",
+        "oldest": "La más antigua {wait}",
+        "allAnswered": "Todos tienen respuesta",
+        "overTarget": "{count} fuera de objetivo",
+        "vsPrevious": "vs periodo anterior",
+        "noCompare": "Sin datos previos",
+        "noReplies": "Aún sin respuestas",
+        "targetLabel": "Objetivo {target}",
+        "readOf": "{read} de {delivered} leídos",
+        "priorityTitle": "Respuestas prioritarias",
+        "colCustomer": "Cliente",
+        "colWaiting": "Esperando",
+        "colWindow": "Ventana de respuesta gratis",
+        "since": "Desde {time}",
+        "windowClosed": "Ventana cerrada",
+        "windowLeft": "Quedan {time}",
+        "reply": "Responder",
+        "sendTemplate": "Enviar plantilla",
+        "attentionTitle": "Requiere atención",
+        "attentionEmpty": "Nada te necesita",
+        "attentionEmptyHint": "Aquí aparecen envíos fallidos, ventanas por cerrar y flujos rotos.",
+        "attention": {
+          "failed": {
+            "title": "{count, plural, =1 {1 mensaje falló} other {# mensajes fallaron}}",
+            "body": "WhatsApp no los entregó en las últimas 24 horas.",
+            "action": "Ver por qué"
+          },
+          "flow": {
+            "title": "El flujo “{name}” falló {count, plural, =1 {una vez} other {# veces}}",
+            "body": "Los clientes de este flujo dejaron de recibir respuestas.",
+            "action": "Abrir flujo"
+          },
+          "closing": {
+            "title": "{count, plural, =1 {1 ventana se cierra} other {# ventanas se cierran}} en 2 horas",
+            "body": "Después solo puedes enviar una plantilla de pago.",
+            "action": "Responder ahora"
+          },
+          "automations": {
+            "title": "{count, plural, =1 {1 ejecución falló} other {# ejecuciones fallaron}}",
+            "body": "Revisa el registro para ver qué paso falló.",
+            "action": "Abrir automatizaciones"
+          },
+          "unassigned": {
+            "title": "{count, plural, =1 {1 chat sin responsable} other {# chats sin responsable}}",
+            "body": "Asigna cada uno para que nadie espere.",
+            "action": "Asignar"
+          },
+          "templates": {
+            "title": "{count, plural, =1 {1 plantilla rechazada} other {# plantillas rechazadas}}",
+            "body": "Meta la rechazó. Edítala y envíala de nuevo.",
+            "action": "Corregir plantilla"
+          }
+        },
+        "hourlyTitle": "Mensajes por hora",
+        "hourlyPeak": "Los clientes escriben más hacia las {hour}",
+        "hourlyNone": "Sin mensajes en este periodo",
+        "hourlyAvg": "Promedio entrante",
+        "hourlyNow": "Esta hora"
       }
     }
   },
@@ -350,7 +422,22 @@
       "clearAll": "Limpiar todo",
       "noConversations": "No se encontraron conversaciones",
       "noMessagesYet": "Aún no hay mensajes",
-      "unknown": "Desconocido"
+      "unknown": "Desconocido",
+      "views": "Vistas",
+      "inbox": "Bandeja",
+      "filterMine": "Tu bandeja",
+      "sort": "Ordenar",
+      "sortNewest": "Más recientes",
+      "sortOldest": "Más antiguas",
+      "sortWaiting": "Más tiempo esperando",
+      "emptyMineTitle": "Nada asignado a ti",
+      "emptyMineHint": "Aquí aparecen las conversaciones abiertas asignadas a ti.",
+      "keyboardHint": "J / K para moverte, E para cerrar",
+      "waitingFor": "Esperando {time}",
+      "you": "Tú",
+      "laneClosing": "Ventana por cerrar",
+      "laneWaiting": "Esperando tu respuesta",
+      "laneRest": "Respondidas"
     },
     "messageThread": {
       "backToConversations": "Volver a las conversaciones",
@@ -388,7 +475,16 @@
       "assigneeNoLongerMember": "Ese compañero ya no es miembro de esta cuenta",
       "networkError": "error de red",
       "documentFallback": "Documento",
-      "you": "Tú"
+      "you": "Tú",
+      "windowClosed": "Ventana de respuesta cerrada",
+      "assignToMe": "Asignarme",
+      "reopen": "Reabrir",
+      "close": "Cerrar",
+      "closeHint": "Cerrar e ir a la siguiente conversación (E)",
+      "moreActions": "Más acciones",
+      "markPending": "Marcar como pendiente",
+      "markOpen": "Marcar como abierta",
+      "statusUpdateFailed": "No se pudo actualizar el estado de la conversación"
     },
     "sessionTimer": {
       "expired": "Expirada",
@@ -397,7 +493,7 @@
       "noCustomerMessages": "Sin mensajes del cliente"
     },
     "composer": {
-      "draftHint": "Toca ✨ para redactar una respuesta con IA; puedes editarla antes de enviarla",
+      "draftHint": "Usa el botón de IA para redactar una respuesta. Puedes editarla antes de enviarla.",
       "sessionExpiredHint": "La sesión de 24 horas expiró. Usa una plantilla para retomar el contacto.",
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
@@ -439,7 +535,9 @@
         "document": "documento",
         "audio": "audio"
       },
-      "uploadFailed": "Falló la carga."
+      "uploadFailed": "Falló la carga.",
+      "windowClosedTitle": "Ventana de respuesta cerrada",
+      "windowClosedBody": "El cliente no ha escrito en 24 horas. Envía una plantilla aprobada para reiniciar el chat."
     },
     "bubble": {
       "photo": "Foto",
@@ -525,7 +623,9 @@
       "removeTag": "Quitar {tag}",
       "tagUpdateFailed": "No se pudieron actualizar las etiquetas del contacto.",
       "noDeals": "Sin negocios",
-      "addNotePlaceholder": "Agregar una nota..."
+      "addNotePlaceholder": "Agregar una nota...",
+      "contact": "Contacto",
+      "details": "Detalles"
     },
     "aiBanner": {
       "pausedTitle": "El asistente de IA está en pausa aquí",
@@ -584,7 +684,16 @@
       "toastBulkDeleted": "{count} contactos eliminados",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Quitar el filtro {name}",
-      "selectContact": "Seleccionar {name}"
+      "selectContact": "Seleccionar {name}",
+      "segments": "Segmentos",
+      "allContacts": "Todos los contactos",
+      "statTotal": "Todos los contactos",
+      "statRecent": "Añadidos en 30 días",
+      "statRecentHint": "Personas nuevas este mes",
+      "statTags": "Etiquetas",
+      "statTagsHint": "Usa etiquetas para crear audiencias",
+      "prevPage": "Anterior",
+      "nextPage": "Siguiente"
     },
     "form": {
       "addTitle": "Agregar contacto",
@@ -632,7 +741,8 @@
         "tags": "Etiquetas",
         "noTags": "Sin etiquetas",
         "noDeals": "Sin negocios",
-        "addNotePlaceholder": "Agregar una nota..."
+        "addNotePlaceholder": "Agregar una nota...",
+        "overview": "Resumen"
       },
       "actions": {
         "edit": "Editar",
@@ -684,7 +794,34 @@
       "toastCustomFieldsFailed": "Error al guardar los campos personalizados",
       "toastTemplateSent": "Plantilla \"{name}\" enviada",
       "toastTemplateFailed": "Error al enviar la plantilla: {reason}",
-      "networkError": "error de red"
+      "networkError": "error de red",
+      "prevRecord": "Contacto anterior",
+      "nextRecord": "Contacto siguiente",
+      "resize": "Arrastra para cambiar el tamaño",
+      "crumbContacts": "Contactos",
+      "chipActive": "Chat activo",
+      "openChat": "Abrir chat",
+      "addNoteBtn": "Nota",
+      "activityLine": "Último mensaje {ago} · {count, plural, =1 {1 mensaje} other {# mensajes}} en 30 días",
+      "activityNone": "Aún no hay mensajes de WhatsApp con este contacto.",
+      "statMessages": "{count, plural, =1 {1 mensaje} other {# mensajes}} en 30 días",
+      "statNotes": "{count, plural, =1 {1 nota} other {# notas}}",
+      "statDeals": "{count, plural, =1 {1 negocio} other {# negocios}}",
+      "knownSince": "Contacto desde",
+      "linkedDeals": "Negocios",
+      "profileTitle": "Perfil",
+      "recentTitle": "Últimos mensajes",
+      "notesTitle": "Notas {count}",
+      "notePlaceholder": "Escribe una nota para el equipo. Cmd+Enter para guardar",
+      "mediaMessage": "Mensaje multimedia",
+      "noDealsYet": "Aún no hay negocios.",
+      "addTag": "Etiqueta",
+      "removeTag": "Quitar etiqueta",
+      "deleteNote": "Eliminar nota",
+      "qMessages": "Mensajes 30 d",
+      "qDeals": "Negocios abiertos",
+      "qLast": "Último mensaje",
+      "notesHeading": "Notas"
     },
     "importModal": {
       "title": "Importar contactos",
@@ -786,7 +923,11 @@
         "proposalSent": "Propuesta enviada",
         "negotiation": "Negociación",
         "won": "Ganado"
-      }
+      },
+      "title": "Negocios",
+      "metaDeals": "{count, plural, =1 {1 negocio} other {# negocios}} · {stages} etapas",
+      "viewBoard": "Tablero",
+      "viewTable": "Tabla"
     },
     "board": {
       "dropDealHere": "Suelta un negocio aquí",
@@ -795,7 +936,9 @@
     "card": {
       "noContact": "Sin contacto",
       "won": "Ganado",
-      "lost": "Perdido"
+      "lost": "Perdido",
+      "due": "Vence {date}",
+      "unassigned": "Sin responsable"
     },
     "form": {
       "editDeal": "Editar negocio",
@@ -878,14 +1021,27 @@
       "wonThisMonthTooltip": "Negocios marcados como ganados desde el primer día del mes actual.",
       "lostThisMonth": "Perdidos este mes",
       "lostThisMonthTooltip": "Negocios marcados como perdidos desde el primer día del mes actual.",
-      "howCalculated": "Cómo se calcula {label}"
+      "howCalculated": "Cómo se calcula {label}",
+      "dealsCount": "{count, plural, =1 {1 negocio} other {# negocios}}",
+      "byStageOdds": "Según la etapa",
+      "lostCount": "{count} perdidos"
+    },
+    "table": {
+      "deal": "Negocio",
+      "stage": "Etapa",
+      "value": "Valor",
+      "closeDate": "Cierre",
+      "owner": "Responsable",
+      "status": "Estado",
+      "open": "Abierto",
+      "empty": "Aún no hay negocios en este embudo."
     }
   },
   "Broadcasts": {
     "page": {
-      "title": "Difusiones",
+      "title": "Campañas",
       "subtitle": "Envía mensajes masivos a tus contactos usando plantillas aprobadas.",
-      "newBroadcast": "Nueva difusión",
+      "newBroadcast": "Nueva campaña",
       "noBroadcastsYet": "Aún no hay difusiones",
       "createFirst": "Crea tu primera difusión para llegar a tus contactos a gran escala.",
       "table": {
@@ -899,7 +1055,26 @@
       },
       "errorLoad": "Error al cargar las difusiones",
       "broadcastInProgress": "Difusión en curso",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "metaCount": "{count, plural, =1 {1 campaña} other {# campañas}} · {sending} enviando",
+      "statSent": "Mensajes enviados",
+      "statAcross": "En {count} campañas",
+      "statDelivered": "Entregados",
+      "statRead": "Leídos",
+      "statReplied": "Respondidos",
+      "viewAll": "Todas",
+      "viewEmpty": "No hay campañas en esta vista.",
+      "openReport": "Abrir informe completo",
+      "failedCount": "{count, plural, =1 {1 mensaje falló} other {# mensajes fallaron}}",
+      "failedHint": "Abre el informe para ver cada motivo y reintentar.",
+      "viewAllCampaigns": "Todas las campañas",
+      "statReadOf": "{read} de {delivered} entregados",
+      "statFailed": "Fallidos",
+      "statFailedHint": "Mensajes que WhatsApp no entregó",
+      "byStage": "Dónde está cada mensaje",
+      "searchPlaceholder": "Buscar campañas",
+      "needsLook": "Revisar",
+      "allGood": "Todo entregado"
     },
     "status": {
       "draft": "Borrador",
@@ -961,10 +1136,46 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "heroLabel": "Entregados hasta ahora",
+      "heroOf": "de {total}",
+      "heroRead": "{percent}% de los entregados se leyeron",
+      "ofRecipients": "destinatarios",
+      "ofSent": "enviados",
+      "ofDelivered": "entregados",
+      "ofRead": "leídos",
+      "stepDone": "Listo",
+      "stepShare": "{percent}% de {base}",
+      "moreActions": "Más acciones",
+      "searchRecipients": "Buscar nombre o teléfono",
+      "aboutTitle": "Sobre esta campaña",
+      "aboutTemplate": "Plantilla",
+      "aboutLanguage": "Idioma",
+      "aboutRecipients": "Destinatarios",
+      "aboutCreated": "Creada",
+      "aboutScheduled": "Programada para",
+      "messageTitle": "Mensaje",
+      "deleteTitle": "¿Eliminar esta campaña?",
+      "fixTitle": "¿Algo no va bien?",
+      "fixHint": "Arreglos rápidos",
+      "factRemaining": "Pendientes",
+      "factSent": "Enviada",
+      "stepsTitle": "Pasos de entrega",
+      "step_done": "Listo",
+      "step_active": "En curso",
+      "step_next": "Siguiente",
+      "rateTitle": "Tasa de lectura",
+      "rateDelivered": "Entregados",
+      "rateRead": "Leídos",
+      "failedAlert": "{count, plural, =1 {1 mensaje falló} other {# mensajes fallaron}}",
+      "failedAlertHint": "Revisa la columna de error, corrige la causa y reintenta.",
+      "deliveryTitle": "Entrega",
+      "recipientsTitle": "Destinatarios",
+      "working": "Procesando…",
+      "step_stopped": "Detenido"
     },
     "new": {
-      "title": "Nueva difusión",
+      "title": "Nueva campaña",
       "subtitle": "Crea y envía un mensaje masivo a tus contactos.",
       "steps": {
         "template": "Plantilla",
@@ -979,7 +1190,32 @@
       "toastDraftSaved": "Borrador guardado",
       "broadcastFailed": "Falló la difusión",
       "toastSendTakenOver": "Otro envío tomó el control de esta difusión, así que esta pestaña dejó de enviar. Abre la difusión para seguir su progreso.",
-      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos."
+      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos.",
+      "subtitleOnePage": "Cuatro pasos cortos. La vista previa se actualiza mientras avanzas.",
+      "back": "Volver a campañas",
+      "checkTemplate": "Plantilla elegida",
+      "checkAudience": "Audiencia: {type}",
+      "checkName": "La campaña tiene nombre",
+      "readyTitle": "Lista para enviar",
+      "pickTemplateFirst": "Primero elige una plantilla arriba.",
+      "audienceType": {
+        "all": "todos los contactos",
+        "tags": "por etiquetas",
+        "custom_field": "por campo",
+        "csv": "CSV"
+      },
+      "sectionHint": {
+        "template": "Aprobada por Meta",
+        "audience": "Quién la recibe",
+        "personalize": "Completa las variables",
+        "send": "Nombre, programar, enviar"
+      },
+      "saveDraftTop": "Guardar borrador",
+      "stepsLabel": "Pasos de la campaña",
+      "stepOf": "Paso {n} de {total} ·",
+      "cancel": "Cancelar",
+      "prev": "Atrás",
+      "continueTo": "Continuar a {step}"
     },
     "wizard": {
       "next": "Siguiente",
@@ -990,7 +1226,21 @@
         "subtitle": "Selecciona una plantilla de mensaje aprobada para tu difusión.",
         "noTemplates": "No hay plantillas disponibles.",
         "createFirst": "Primero crea una plantilla en Configuración.",
-        "errorLoad": "Error al cargar las plantillas"
+        "errorLoad": "Error al cargar las plantillas",
+        "blank": "Campo {n}",
+        "blanks": "{count, plural, =1 {1 campo por rellenar} other {# campos por rellenar}}",
+        "buttons": "{count, plural, =1 {1 botón} other {# botones}}",
+        "plainText": "Solo texto",
+        "header": {
+          "image": "Imagen",
+          "video": "Video",
+          "document": "Documento"
+        },
+        "category": {
+          "Marketing": "Marketing",
+          "Utility": "Servicio",
+          "Authentication": "Código de acceso"
+        }
       },
       "selectAudience": {
         "title": "Seleccionar audiencia",
@@ -1094,7 +1344,7 @@
         "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
         "costTitle": "Estimated WhatsApp cost (paid to Meta)",
         "costCategory": "{category} template · priced by each recipient's country",
-        "costNote": "Estimate from Meta's list prices. You pay Meta directly; wabi adds 0% markup. Replies inside an open 24-hour chat or 72 hours after an ad click can be free."
+        "costNote": "Estimate from Meta's list prices. You pay Meta directly; ef.chat adds 0% markup. Replies inside an open 24-hour chat or 72 hours after an ad click can be free."
       }
     },
     "sending": {
@@ -1110,6 +1360,10 @@
       "apiRequestFailed": "Falló la solicitud a la API de difusión",
       "noPhoneOnContact": "El contacto no tiene número de teléfono",
       "unknownError": "Error desconocido"
+    },
+    "preview": {
+      "title": "Vista previa",
+      "empty": "Elige una plantilla para ver el mensaje"
     }
   },
   "Automations": {
@@ -1144,7 +1398,23 @@
         "duplicateError": "Error al duplicar",
         "deleteError": "Error al eliminar"
       },
-      "loadFailed": "No se pudieron cargar las automatizaciones"
+      "loadFailed": "No se pudieron cargar las automatizaciones",
+      "statActive": "Activas",
+      "statOf": "de {total}",
+      "statRuns": "Ejecuciones",
+      "statLastRun": "Última ejecución",
+      "viewAll": "Todas",
+      "viewActive": "Activas",
+      "viewPaused": "Pausadas",
+      "when": "Cuando",
+      "on": "Activa",
+      "off": "Pausada",
+      "noDescription": "Sin descripción",
+      "colName": "Automatización",
+      "colStatus": "Estado",
+      "viewEmpty": "No hay automatizaciones en esta vista.",
+      "pausedTitle": "En pausa",
+      "pausedHint": "Está apagada, no se ejecuta nada. Actívala cuando esté lista."
     },
     "edit": {
       "loading": "Cargando...",
@@ -1354,7 +1624,17 @@
         },
         "when": "cuando {subject}",
         "noUrl": "sin URL"
-      }
+      },
+      "crumbAutomations": "Automatizaciones",
+      "statusOn": "Activa",
+      "statusOff": "Pausada",
+      "colWhen": "Cuando",
+      "colWorkflow": "Flujo",
+      "colThen": "Entonces",
+      "nameLabel": "Nombre",
+      "descriptionLabel": "Qué hace",
+      "descriptionPlaceholder": "En una línea, para qué sirve",
+      "summary": "Cuando ocurra “{trigger}”, ejecutar {count, plural, =0 {ningún paso aún} =1 {1 paso} other {# pasos}}."
     }
   },
   "Flows": {
@@ -1390,7 +1670,31 @@
       "triggerKeyword": "Se activa con: {keywords}",
       "triggerFirstInbound": "Se activa con el primer mensaje entrante de un contacto",
       "triggerManual": "Activación manual",
-      "cloneFailedStatus": "Error al clonar: {status}"
+      "cloneFailedStatus": "Error al clonar: {status}",
+      "viewAll": "Todos",
+      "layoutGrid": "Cuadrícula",
+      "layoutTable": "Tabla",
+      "colName": "Flujo",
+      "colTrigger": "Empieza cuando",
+      "colStatus": "Estado",
+      "colRuns": "Ejecuciones",
+      "colUpdated": "Actualizado",
+      "searchPlaceholder": "Buscar flujos",
+      "viewEmpty": "No hay flujos en esta vista.",
+      "stepsTitle": "{count, plural, =1 {1 paso} other {# pasos}}",
+      "moreSteps": "+{count} más en el editor",
+      "openEditor": "Abrir editor",
+      "draftTitle": "Aún no está activo",
+      "draftHint": "Revisa los pasos y actívalo desde el editor.",
+      "stepsLabel": "Pasos",
+      "moreActions": "Más acciones",
+      "phase": {
+        "start": "Inicio",
+        "talk": "Mensajes",
+        "ask": "Preguntas",
+        "decide": "Decisiones",
+        "finish": "Fin"
+      }
     },
     "edit": {
       "notFound": "Flujo no encontrado.",
@@ -1555,7 +1859,10 @@
           "label": "Fin",
           "blurb": "Termina el flujo"
         }
-      }
+      },
+      "closePanel": "Cerrar panel",
+      "nodeKey": "Clave del nodo",
+      "done": "Listo"
     },
     "validation": {
       "noIssues": "Sin problemas. Listo para activar.",
@@ -1681,7 +1988,7 @@
       "done": "Listo",
       "dialogTitle": "Invitar a un compañero",
       "networkError": "No se pudo conectar con el servidor. ¿Intentar de nuevo?",
-      "fallbackAccountName": "nuestra cuenta de wabi",
+      "fallbackAccountName": "nuestra cuenta de ef.chat",
       "dialogDesc": "Genera un enlace de invitación de un solo uso. Compártelo por WhatsApp, Slack o el canal que prefieras; no se necesita servicio de correo.",
       "roleLabel": "Rol",
       "validForLabel": "Enlace válido por",
@@ -1698,7 +2005,7 @@
       "labelTooLong": "La etiqueta debe tener {max} caracteres o menos",
       "copied": "Enlace de invitación copiado",
       "clipboardBlocked": "Portapapeles bloqueado: copia el enlace manualmente",
-      "whatsappMessage": "Únete a {accountName} en wabi con este enlace (válido por {expiresInDays} días): {url}",
+      "whatsappMessage": "Únete a {accountName} en ef.chat con este enlace (válido por {expiresInDays} días): {url}",
       "createFailed": "No se pudo crear la invitación"
     },
     "tagsAndFields": {
@@ -1819,8 +2126,8 @@
       "saveResubmit": "Guardar y reenviar",
       "submitApproval": "Enviar para aprobación",
       "deleteDialogTitle": "¿Eliminar plantilla?",
-      "deleteMetaDesc": "\"{name}\" se eliminará de Meta y de wabi. Las difusiones activas que usen esta plantilla empezarán a fallar en su próximo envío. No se puede deshacer.",
-      "deleteLocalDesc": "\"{name}\" se eliminará de wabi. Nunca se envió a Meta, así que no hace falta limpieza remota.",
+      "deleteMetaDesc": "\"{name}\" se eliminará de Meta y de ef.chat. Las difusiones activas que usen esta plantilla empezarán a fallar en su próximo envío. No se puede deshacer.",
+      "deleteLocalDesc": "\"{name}\" se eliminará de ef.chat. Nunca se envió a Meta, así que no hace falta limpieza remota.",
       "deleting": "Eliminando…",
       "delete": "Eliminar",
       "toastLoadFailed": "Error al cargar las plantillas",
@@ -1872,7 +2179,7 @@
       "notConnected": "No conectado",
       "connectedDesc": "Tu token de acceso se autentica con Meta. Revisa el estado de registro abajo para saber si los webhooks están realmente conectados.",
       "notConnectedDesc": "Configura abajo tus credenciales de la API de Meta para conectar tu cuenta de WhatsApp Business.",
-      "registered": "Registrado: Meta entregará los eventos a wabi",
+      "registered": "Registrado: Meta entregará los eventos a ef.chat",
       "notRegistered": "No registrado: Meta no entregará eventos",
       "verifyWithMeta": "Verificar con Meta",
       "subscribedSince": "Suscrito desde {date}. Haz clic en Verificar con Meta si los eventos dejan de llegar.",
@@ -1897,7 +2204,7 @@
       "twoStepPin": "PIN de verificación en dos pasos",
       "optional": "(opcional)",
       "pinPlaceholder": "PIN de 6 dígitos del Administrador de WhatsApp de Meta",
-      "pinHint": "Solo se necesita para recibir mensajes entrantes en un número de producción. Configúralo en Meta Business Manager → Cuentas de WhatsApp → Números de teléfono → Verificación en dos pasos y pégalo aquí para que wabi pueda suscribir el número; de lo contrario, Meta envía los eventos entrantes a la última app que reclamó el número (el síntoma que afecta a segundos números bajo una WABA compartida). Los números de prueba de Meta no tienen PIN y ya vienen registrados: déjalo en blanco para ellos. Dejarlo en blanco también mantiene intacto un registro existente.",
+      "pinHint": "Solo se necesita para recibir mensajes entrantes en un número de producción. Configúralo en Meta Business Manager → Cuentas de WhatsApp → Números de teléfono → Verificación en dos pasos y pégalo aquí para que ef.chat pueda suscribir el número; de lo contrario, Meta envía los eventos entrantes a la última app que reclamó el número (el síntoma que afecta a segundos números bajo una WABA compartida). Los números de prueba de Meta no tienen PIN y ya vienen registrados: déjalo en blanco para ellos. Dejarlo en blanco también mantiene intacto un registro existente.",
       "webhookTitle": "Configuración del webhook",
       "webhookDesc": "Usa esta URL como callback del webhook en el panel de la app de Meta.",
       "webhookUrl": "URL de callback del webhook",
@@ -2054,6 +2361,10 @@
         "dark": "oscuro"
       },
       "themes": {
+        "efchat": {
+          "name": "ef.chat",
+          "tagline": "Ink and white with the ef.form red mark. The brand default."
+        },
         "violet": {
           "name": "Violeta",
           "tagline": "El predeterminado: transmite confianza con un toque divertido."
@@ -2171,7 +2482,7 @@
     },
     "aiConfig": {
       "title": "Configuración del agente",
-      "description": "Usa tu propia clave de OpenAI, Anthropic o de una API compatible con OpenAI. wabi llama al proveedor directamente con tu clave, sin cargos de IA por puesto, y tus datos siguen siendo tuyos. Esto impulsa las respuestas redactadas por IA, el bot de respuesta automática y el Playground.",
+      "description": "Usa tu propia clave de OpenAI, Anthropic o de una API compatible con OpenAI. ef.chat llama al proveedor directamente con tu clave, sin cargos de IA por puesto, y tus datos siguen siendo tuyos. Esto impulsa las respuestas redactadas por IA, el bot de respuesta automática y el Playground.",
       "adminOnlyConfig": "Solo los administradores y propietarios pueden cambiar la configuración de IA.",
       "loadFailed": "Error al cargar la configuración de IA",
       "providerAndKey": "Proveedor y clave",
@@ -2367,7 +2678,10 @@
     "retry": "Reintentar",
     "emptyTitle": "Aún no hay notificaciones",
     "emptyDesc": "Verás una alerta aquí cuando alguien te asigne una conversación.",
-    "unread": "Sin leer"
+    "unread": "Sin leer",
+    "unreadCount": "{count} sin leer",
+    "viewAll": "Todas",
+    "viewUnread": "Sin leer"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -2499,7 +2813,7 @@
     "welcome_message": {
       "name": "Mensaje de bienvenida",
       "description": "Responde automáticamente a los contactos nuevos con un saludo.",
-      "text": "¡Hola! 👋 Gracias por escribirnos. Te responderemos en breve."
+      "text": "¡Hola! Gracias por escribirnos. Te responderemos en breve."
     },
     "out_of_office": {
       "name": "Fuera de horario",
@@ -2523,7 +2837,7 @@
       "name": "Menú de bienvenida",
       "description": "Saluda a los clientes que escriben una palabra clave y dirígelos al agente adecuado según sean nuevos o existentes.",
       "keywords": "soporte,ayuda,hola",
-      "text": "¡Hola! 👋 Bienvenido a soporte. ¿Ya eres cliente o eres nuevo?",
+      "text": "¡Hola! Bienvenido a soporte. ¿Ya eres cliente o eres nuevo?",
       "footer": "Toca un botón abajo para continuar.",
       "existingButton": "Ya soy cliente",
       "newButton": "Soy cliente nuevo",
@@ -2550,7 +2864,7 @@
     "lead_capture": {
       "name": "Captura de leads",
       "description": "Saluda a quienes escriben por primera vez, captura nombre + email + empresa y deriva a ventas con las respuestas en la nota.",
-      "intro": "¡Bienvenido! 👋 Te haré unas preguntas rápidas para ponerte en contacto con la persona adecuada.",
+      "intro": "¡Bienvenido! Te haré unas preguntas rápidas para ponerte en contacto con la persona adecuada.",
       "askName": "¿Cómo te llamas?",
       "askEmail": "¡Gracias, {name}! ¿Cuál es tu email de trabajo?",
       "askCompany": "Casi terminamos: ¿cómo se llama tu empresa?",
@@ -2931,7 +3245,7 @@
       "wabaIdDigits": "El WhatsApp Business Account ID debe contener solo dígitos: cópialo de Meta → WhatsApp → API Setup.",
       "pinDigits": "El PIN debe tener exactamente 6 dígitos.",
       "validateFailed": "Error al validar la configuración",
-      "numberLinkedElsewhere": "Este número de WhatsApp ya está vinculado a otra cuenta en esta instancia. Cada número de teléfono solo puede conectarse a un usuario de wabi.",
+      "numberLinkedElsewhere": "Este número de WhatsApp ya está vinculado a otra cuenta en esta instancia. Cada número de teléfono solo puede conectarse a un usuario de ef.chat.",
       "encryptFailed": "Error al cifrar el token. Verifica que ENCRYPTION_KEY sea una cadena hexadecimal válida de 64 caracteres en tus variables de entorno.",
       "updateFailed": "Error al actualizar la configuración",
       "saveFailed": "Error al guardar la configuración",
@@ -2987,6 +3301,28 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    }
+  },
+  "Command": {
+    "placeholder": "Buscar o ir a…",
+    "empty": "Sin resultados",
+    "newBroadcast": "Nueva difusión",
+    "newAutomation": "Nueva automatización",
+    "whatsapp": "Ajustes de WhatsApp",
+    "templates": "Plantillas",
+    "members": "Miembros del equipo",
+    "apiKeys": "Claves API",
+    "group": {
+      "pages": "Páginas",
+      "actions": "Acciones",
+      "settings": "Configuración"
+    }
+  },
+  "Common": {
+    "table": {
+      "selectAll": "Seleccionar todas las filas",
+      "selected": "{count} seleccionadas",
+      "clear": "Quitar selección"
     }
   }
 }

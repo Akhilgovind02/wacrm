@@ -15,16 +15,11 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GitBranch, Plus, ChevronDown, Settings } from "lucide-react";
+import { GitBranchIcon as GitBranch, PlusIcon as Plus, GearIcon as Settings, KanbanIcon, TableIcon } from "@phosphor-icons/react";
+import { DealsTable } from "@/components/pipelines/deals-table";
+import { PageHeader, Segmented, Toolbar } from "@/components/ef";
 import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
@@ -66,6 +61,7 @@ export default function PipelinesPage() {
   const [newPipelineName, setNewPipelineName] = useState("");
   const [creating, setCreating] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [layout, setLayout] = useState<"board" | "table">("board");
 
   // Deal form state is lifted here so both the top-bar "Add Deal" and
   // the per-column "+" trigger the same Sheet.
@@ -318,58 +314,16 @@ export default function PipelinesPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {/* Pipeline selector dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors data-[popup-open]:bg-muted"
-            >
-              <GitBranch className="h-4 w-4 text-primary" />
-              <span className="font-semibold">
-                {selectedPipeline?.name ?? t("selectPipeline")}
-              </span>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="w-64 border-border bg-popover text-popover-foreground"
-            >
-              {pipelines.length === 0 && (
-                <DropdownMenuItem disabled className="text-muted-foreground">
-                  {t("noPipelinesYet")}
-                </DropdownMenuItem>
-              )}
-              {pipelines.map((p) => (
-                <DropdownMenuItem
-                  key={p.id}
-                  onClick={() => setSelectedPipelineId(p.id)}
-                  className={
-                    p.id === selectedPipelineId
-                      ? "text-primary"
-                      : "text-popover-foreground"
-                  }
-                >
-                  <GitBranch className="mr-2 h-3.5 w-3.5" />
-                  {p.name}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator className="bg-border" />
-              {selectedPipeline && (
-                <DropdownMenuItem
-                  onClick={() => setSettingsOpen(true)}
-                  className="text-popover-foreground"
-                >
-                  <Settings className="mr-2 h-3.5 w-3.5" />
-                  {t("managePipelines")}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title={t("title")}
+        context={selectedPipeline ? t("metaDeals", { count: deals.length, stages: stages.length }) : undefined}
+        actions={
+          <>
+            {selectedPipeline && (
+              <Button variant="outline" size="icon" onClick={() => setSettingsOpen(true)} aria-label={t("managePipelines")}>
+                <Settings />
+              </Button>
+            )}
           <GatedButton
             variant="outline"
             canAct={canEditSettings}
@@ -390,8 +344,18 @@ export default function PipelinesPage() {
             <Plus className="mr-1 h-4 w-4" />
             {t("addDeal")}
           </GatedButton>
-        </div>
-      </div>
+          </>
+        }
+      />
+
+      {pipelines.length > 1 && (
+        <Segmented
+          label={t("title")}
+          value={selectedPipelineId}
+          onChange={setSelectedPipelineId}
+          items={pipelines.map((p) => ({ value: p.id, label: p.name, icon: GitBranch }))}
+        />
+      )}
 
       {/* Board */}
       {pipelines.length === 0 ? (
@@ -416,13 +380,28 @@ export default function PipelinesPage() {
       ) : (
         <>
           <PipelineAnalytics stages={stages} deals={deals} />
-          <PipelineBoard
-            stages={stages}
-            deals={deals}
-            onDealMoved={handleDealMoved}
-            onAddDeal={handleAddDeal}
-            onEditDeal={handleEditDeal}
+          <Toolbar>
+          <Segmented
+            label={t("viewBoard")}
+            value={layout}
+            onChange={setLayout}
+            items={[
+              { value: "board", label: t("viewBoard"), icon: KanbanIcon },
+              { value: "table", label: t("viewTable"), icon: TableIcon, count: deals.length },
+            ]}
           />
+          </Toolbar>
+          {layout === "board" ? (
+            <PipelineBoard
+              stages={stages}
+              deals={deals}
+              onDealMoved={handleDealMoved}
+              onAddDeal={handleAddDeal}
+              onEditDeal={handleEditDeal}
+            />
+          ) : (
+            <DealsTable stages={stages} deals={deals} onEditDeal={handleEditDeal} />
+          )}
         </>
       )}
 

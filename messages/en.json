@@ -17,7 +17,7 @@
     "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
   },
   "Sidebar": {
-    "title": "wabi",
+    "title": "ef.chat",
     "primaryNav": "Primary",
     "dashboard": "Dashboard",
     "inbox": "Inbox",
@@ -41,7 +41,13 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "sectionCustomers": "Customers",
+    "sectionEngage": "Engage",
+    "sectionWorkspace": "Workspace",
+    "navHome": "Home",
+    "navCampaigns": "Campaigns",
+    "navDeals": "Deals"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -60,7 +66,12 @@
     "menuSettings": "Settings",
     "menuSignOut": "Sign out",
     "flows": "Flows",
-    "aiAgents": "AI Agents"
+    "aiAgents": "AI Agents",
+    "crumbNew": "New",
+    "crumbEdit": "Edit",
+    "crumbLogs": "Logs",
+    "crumbRuns": "Runs",
+    "crumbDetails": "Details"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -318,7 +329,8 @@
         },
         "previewTitle": "Your numbers will show up here",
         "previewHint": "Once customers start messaging you, this page shows who is waiting, how fast your team replies, and how your deals and campaigns are doing.",
-        "previewAction": "Open inbox"
+        "previewAction": "Open inbox",
+        "skip": "Skip"
       },
       "duration": {
         "seconds": "{value} s",
@@ -327,6 +339,66 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "today": {
+        "waitingOnYou": "Waiting on you",
+        "oldest": "Oldest {wait}",
+        "allAnswered": "Everyone has a reply",
+        "overTarget": "{count} over target",
+        "vsPrevious": "vs previous period",
+        "noCompare": "No earlier data",
+        "noReplies": "No replies yet",
+        "targetLabel": "Target {target}",
+        "readOf": "{read} of {delivered} read",
+        "priorityTitle": "Priority replies",
+        "colCustomer": "Customer",
+        "colWaiting": "Waiting",
+        "colWindow": "Free reply window",
+        "since": "Since {time}",
+        "windowClosed": "Window closed",
+        "windowLeft": "{time} left",
+        "reply": "Reply",
+        "sendTemplate": "Send template",
+        "attentionTitle": "Needs attention",
+        "attentionEmpty": "Nothing needs you",
+        "attentionEmptyHint": "Failed sends, closing windows and broken flows show up here.",
+        "attention": {
+          "failed": {
+            "title": "{count, plural, =1 {1 message failed} other {# messages failed}}",
+            "body": "WhatsApp did not deliver these in the last 24 hours.",
+            "action": "See why"
+          },
+          "flow": {
+            "title": "Flow “{name}” failed {count, plural, =1 {once} other {# times}}",
+            "body": "Customers in this flow stopped getting replies.",
+            "action": "Open flow"
+          },
+          "closing": {
+            "title": "{count, plural, =1 {1 reply window closes} other {# reply windows close}} within 2 hours",
+            "body": "After that you can only send a paid template.",
+            "action": "Reply now"
+          },
+          "automations": {
+            "title": "{count, plural, =1 {1 automation run failed} other {# automation runs failed}}",
+            "body": "Check the run log to see which step broke.",
+            "action": "Open automations"
+          },
+          "unassigned": {
+            "title": "{count, plural, =1 {1 chat has no owner} other {# chats have no owner}}",
+            "body": "Give each one an owner so nobody waits.",
+            "action": "Assign"
+          },
+          "templates": {
+            "title": "{count, plural, =1 {1 template was rejected} other {# templates were rejected}}",
+            "body": "Meta said no. Edit and send it again.",
+            "action": "Fix template"
+          }
+        },
+        "hourlyTitle": "Messages by hour",
+        "hourlyPeak": "Customers write most around {hour}",
+        "hourlyNone": "No messages in this period",
+        "hourlyAvg": "Average incoming",
+        "hourlyNow": "This hour"
       }
     }
   },
@@ -350,7 +422,22 @@
       "clearAll": "Clear all",
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "views": "Views",
+      "inbox": "Inbox",
+      "filterMine": "Your inbox",
+      "sort": "Sort",
+      "sortNewest": "Newest first",
+      "sortOldest": "Oldest first",
+      "sortWaiting": "Waiting longest",
+      "emptyMineTitle": "Nothing assigned to you",
+      "emptyMineHint": "Open conversations assigned to you show up here.",
+      "keyboardHint": "J / K to move, E to close",
+      "waitingFor": "Waiting {time}",
+      "you": "You",
+      "laneClosing": "Reply window closing",
+      "laneWaiting": "Waiting on you",
+      "laneRest": "Answered"
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -388,7 +475,16 @@
       "assigneeNoLongerMember": "That teammate is no longer a member of this account",
       "networkError": "network error",
       "documentFallback": "Document",
-      "you": "You"
+      "you": "You",
+      "windowClosed": "Reply window closed",
+      "assignToMe": "Assign to me",
+      "reopen": "Reopen",
+      "close": "Close",
+      "closeHint": "Close and go to the next conversation (E)",
+      "moreActions": "More actions",
+      "markPending": "Mark as pending",
+      "markOpen": "Mark as open",
+      "statusUpdateFailed": "Could not update the conversation status"
     },
     "sessionTimer": {
       "expired": "Expired",
@@ -397,7 +493,7 @@
       "noCustomerMessages": "No customer messages"
     },
     "composer": {
-      "draftHint": "Tap the ✨ to draft a reply with AI — you can edit it before sending",
+      "draftHint": "Use the AI button to draft a reply. You can edit it before sending.",
       "sessionExpiredHint": "24-hour session expired. Use a template to re-engage.",
       "templates": "Templates",
       "readOnlyPlaceholder": "Read-only — viewers can browse but not reply",
@@ -439,7 +535,9 @@
         "document": "document",
         "audio": "audio"
       },
-      "uploadFailed": "Upload failed."
+      "uploadFailed": "Upload failed.",
+      "windowClosedTitle": "Reply window closed",
+      "windowClosedBody": "The customer has not written in 24 hours. Send an approved template to restart the chat."
     },
     "bubble": {
       "photo": "Photo",
@@ -525,7 +623,9 @@
       "removeTag": "Remove {tag}",
       "tagUpdateFailed": "Could not update contact tags.",
       "noDeals": "No deals",
-      "addNotePlaceholder": "Add a note..."
+      "addNotePlaceholder": "Add a note...",
+      "contact": "Contact",
+      "details": "Details"
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
@@ -584,7 +684,16 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "segments": "Segments",
+      "allContacts": "All contacts",
+      "statTotal": "All contacts",
+      "statRecent": "Added in 30 days",
+      "statRecentHint": "New people this month",
+      "statTags": "Tags",
+      "statTagsHint": "Use tags to build audiences",
+      "prevPage": "Previous",
+      "nextPage": "Next"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -632,7 +741,8 @@
         "tags": "Tags",
         "noTags": "No tags",
         "noDeals": "No deals",
-        "addNotePlaceholder": "Add a note..."
+        "addNotePlaceholder": "Add a note...",
+        "overview": "Overview"
       },
       "actions": {
         "edit": "Edit",
@@ -684,7 +794,34 @@
       "toastCustomFieldsFailed": "Failed to save custom fields",
       "toastTemplateSent": "Template \"{name}\" sent",
       "toastTemplateFailed": "Failed to send template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "prevRecord": "Previous contact",
+      "nextRecord": "Next contact",
+      "resize": "Drag to resize",
+      "crumbContacts": "Contacts",
+      "chipActive": "Active chat",
+      "openChat": "Open chat",
+      "addNoteBtn": "Note",
+      "activityLine": "Last message {ago} · {count, plural, =1 {1 message} other {# messages}} in 30 days",
+      "activityNone": "No WhatsApp messages with this contact yet.",
+      "statMessages": "{count, plural, =1 {1 message} other {# messages}} in 30 days",
+      "statNotes": "{count, plural, =1 {1 note} other {# notes}}",
+      "statDeals": "{count, plural, =1 {1 deal} other {# deals}}",
+      "knownSince": "Known since",
+      "linkedDeals": "Deals",
+      "profileTitle": "Profile",
+      "recentTitle": "Latest messages",
+      "notesTitle": "Notes {count}",
+      "notePlaceholder": "Write a note for the team. Cmd+Enter to save",
+      "mediaMessage": "Media message",
+      "noDealsYet": "No deals yet.",
+      "addTag": "Tag",
+      "removeTag": "Remove tag",
+      "deleteNote": "Delete note",
+      "qMessages": "Messages 30d",
+      "qDeals": "Open deals",
+      "qLast": "Last message",
+      "notesHeading": "Notes"
     },
     "importModal": {
       "title": "Import Contacts",
@@ -786,7 +923,11 @@
         "proposalSent": "Proposal Sent",
         "negotiation": "Negotiation",
         "won": "Won"
-      }
+      },
+      "title": "Deals",
+      "metaDeals": "{count, plural, =1 {1 deal} other {# deals}} · {stages} stages",
+      "viewBoard": "Board",
+      "viewTable": "Table"
     },
     "board": {
       "dropDealHere": "Drop a deal here",
@@ -795,7 +936,9 @@
     "card": {
       "noContact": "No contact",
       "won": "Won",
-      "lost": "Lost"
+      "lost": "Lost",
+      "due": "Due {date}",
+      "unassigned": "No owner"
     },
     "form": {
       "editDeal": "Edit Deal",
@@ -878,14 +1021,27 @@
       "wonThisMonthTooltip": "Deals marked as Won since the first day of the current month.",
       "lostThisMonth": "Lost This Month",
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
-      "howCalculated": "How {label} is calculated"
+      "howCalculated": "How {label} is calculated",
+      "dealsCount": "{count, plural, =1 {1 deal} other {# deals}}",
+      "byStageOdds": "By stage odds",
+      "lostCount": "{count} lost"
+    },
+    "table": {
+      "deal": "Deal",
+      "stage": "Stage",
+      "value": "Value",
+      "closeDate": "Close date",
+      "owner": "Owner",
+      "status": "Status",
+      "open": "Open",
+      "empty": "No deals in this pipeline yet."
     }
   },
   "Broadcasts": {
     "page": {
-      "title": "Broadcasts",
+      "title": "Campaigns",
       "subtitle": "Send bulk messages to your contacts using approved templates.",
-      "newBroadcast": "New Broadcast",
+      "newBroadcast": "New campaign",
       "noBroadcastsYet": "No broadcasts yet",
       "createFirst": "Create your first broadcast to reach your contacts at scale.",
       "table": {
@@ -899,7 +1055,26 @@
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
-      "retry": "Retry"
+      "retry": "Retry",
+      "metaCount": "{count, plural, =1 {1 campaign} other {# campaigns}} · {sending} sending",
+      "statSent": "Messages sent",
+      "statAcross": "Across {count} campaigns",
+      "statDelivered": "Delivered",
+      "statRead": "Read",
+      "statReplied": "Replied",
+      "viewAll": "All",
+      "viewEmpty": "No campaigns in this view.",
+      "openReport": "Open full report",
+      "failedCount": "{count, plural, =1 {1 message failed} other {# messages failed}}",
+      "failedHint": "Open the report to see each reason and retry.",
+      "viewAllCampaigns": "All campaigns",
+      "statReadOf": "{read} of {delivered} delivered",
+      "statFailed": "Failed",
+      "statFailedHint": "Messages WhatsApp did not deliver",
+      "byStage": "Where every message is now",
+      "searchPlaceholder": "Search campaigns",
+      "needsLook": "Needs a look",
+      "allGood": "All delivered"
     },
     "status": {
       "draft": "Draft",
@@ -961,10 +1136,46 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "heroLabel": "Delivered so far",
+      "heroOf": "of {total}",
+      "heroRead": "{percent}% of delivered were read",
+      "ofRecipients": "recipients",
+      "ofSent": "sent",
+      "ofDelivered": "delivered",
+      "ofRead": "read",
+      "stepDone": "Done",
+      "stepShare": "{percent}% of {base}",
+      "moreActions": "More actions",
+      "searchRecipients": "Search name or phone",
+      "aboutTitle": "About this campaign",
+      "aboutTemplate": "Template",
+      "aboutLanguage": "Language",
+      "aboutRecipients": "Recipients",
+      "aboutCreated": "Created",
+      "aboutScheduled": "Scheduled for",
+      "messageTitle": "Message",
+      "deleteTitle": "Delete this campaign?",
+      "fixTitle": "Something not right?",
+      "fixHint": "Quick fixes for this campaign",
+      "factRemaining": "Remaining",
+      "factSent": "Sent",
+      "stepsTitle": "Delivery steps",
+      "step_done": "Done",
+      "step_active": "In progress",
+      "step_next": "Next",
+      "rateTitle": "Read rate",
+      "rateDelivered": "Delivered",
+      "rateRead": "Read",
+      "failedAlert": "{count, plural, =1 {1 message failed} other {# messages failed}}",
+      "failedAlertHint": "Check the error column below, fix the cause, then retry failed.",
+      "deliveryTitle": "Delivery",
+      "recipientsTitle": "Recipients",
+      "working": "Working on it…",
+      "step_stopped": "Stopped"
     },
     "new": {
-      "title": "New Broadcast",
+      "title": "New campaign",
       "subtitle": "Create and send a broadcast message to your contacts.",
       "steps": {
         "template": "Template",
@@ -979,7 +1190,32 @@
       "toastDraftSaved": "Draft saved",
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
-      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes."
+      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
+      "subtitleOnePage": "Four short steps. The preview on the right updates as you go.",
+      "back": "Back to campaigns",
+      "checkTemplate": "Template chosen",
+      "checkAudience": "Audience: {type}",
+      "checkName": "Campaign has a name",
+      "readyTitle": "Ready to send",
+      "pickTemplateFirst": "Pick a template above first.",
+      "audienceType": {
+        "all": "all contacts",
+        "tags": "by tags",
+        "custom_field": "by field",
+        "csv": "CSV upload"
+      },
+      "sectionHint": {
+        "template": "Approved by Meta",
+        "audience": "Who gets it",
+        "personalize": "Fill the variables",
+        "send": "Name, schedule, send"
+      },
+      "saveDraftTop": "Save draft",
+      "stepsLabel": "Campaign steps",
+      "stepOf": "Step {n} of {total} ·",
+      "cancel": "Cancel",
+      "prev": "Back",
+      "continueTo": "Continue to {step}"
     },
     "wizard": {
       "next": "Next",
@@ -990,7 +1226,21 @@
         "subtitle": "Select an approved message template for your broadcast.",
         "noTemplates": "No templates available.",
         "createFirst": "Create a template in Settings first.",
-        "errorLoad": "Failed to load templates"
+        "errorLoad": "Failed to load templates",
+        "blank": "Blank {n}",
+        "blanks": "{count, plural, =1 {1 blank to fill} other {# blanks to fill}}",
+        "buttons": "{count, plural, =1 {1 button} other {# buttons}}",
+        "plainText": "Text only",
+        "header": {
+          "image": "Image",
+          "video": "Video",
+          "document": "Document"
+        },
+        "category": {
+          "Marketing": "Marketing",
+          "Utility": "Utility",
+          "Authentication": "Login code"
+        }
       },
       "selectAudience": {
         "title": "Select Audience",
@@ -1094,7 +1344,7 @@
         "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
         "costTitle": "Estimated WhatsApp cost (paid to Meta)",
         "costCategory": "{category} template · priced by each recipient's country",
-        "costNote": "Estimate from Meta's list prices. You pay Meta directly; wabi adds 0% markup. Replies inside an open 24-hour chat or 72 hours after an ad click can be free."
+        "costNote": "Estimate from Meta's list prices. You pay Meta directly; ef.chat adds 0% markup. Replies inside an open 24-hour chat or 72 hours after an ad click can be free."
       }
     },
     "sending": {
@@ -1110,6 +1360,10 @@
       "apiRequestFailed": "Broadcast API request failed",
       "noPhoneOnContact": "No phone number on contact",
       "unknownError": "Unknown error"
+    },
+    "preview": {
+      "title": "Preview",
+      "empty": "Pick a template to see the message"
     }
   },
   "Automations": {
@@ -1144,7 +1398,23 @@
         "duplicateError": "Failed to duplicate",
         "deleteError": "Failed to delete"
       },
-      "loadFailed": "Failed to load automations"
+      "loadFailed": "Failed to load automations",
+      "statActive": "Active",
+      "statOf": "of {total}",
+      "statRuns": "Total runs",
+      "statLastRun": "Last run",
+      "viewAll": "All",
+      "viewActive": "Active",
+      "viewPaused": "Paused",
+      "when": "When",
+      "on": "On",
+      "off": "Off",
+      "noDescription": "No description",
+      "colName": "Automation",
+      "colStatus": "Status",
+      "viewEmpty": "No automations in this view.",
+      "pausedTitle": "Paused",
+      "pausedHint": "This automation is off, so nothing runs. Turn it on when it is ready."
     },
     "edit": {
       "loading": "Loading...",
@@ -1354,7 +1624,17 @@
         },
         "when": "when {subject}",
         "noUrl": "no url"
-      }
+      },
+      "crumbAutomations": "Automations",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "colWhen": "When",
+      "colWorkflow": "Workflow",
+      "colThen": "Then",
+      "nameLabel": "Name",
+      "descriptionLabel": "What it does",
+      "descriptionPlaceholder": "In one line, what this automation is for",
+      "summary": "When “{trigger}” happens, run {count, plural, =0 {no steps yet} =1 {1 step} other {# steps}}."
     }
   },
   "Flows": {
@@ -1390,7 +1670,31 @@
       "triggerKeyword": "Triggers on: {keywords}",
       "triggerFirstInbound": "Triggers on a contact's first-ever inbound message",
       "triggerManual": "Manual trigger",
-      "cloneFailedStatus": "Clone failed: {status}"
+      "cloneFailedStatus": "Clone failed: {status}",
+      "viewAll": "All",
+      "layoutGrid": "Grid",
+      "layoutTable": "Table",
+      "colName": "Flow",
+      "colTrigger": "Starts when",
+      "colStatus": "Status",
+      "colRuns": "Runs",
+      "colUpdated": "Updated",
+      "searchPlaceholder": "Search flows",
+      "viewEmpty": "No flows in this view.",
+      "stepsTitle": "{count, plural, =1 {1 step} other {# steps}}",
+      "moreSteps": "+{count} more in the editor",
+      "openEditor": "Open editor",
+      "draftTitle": "Not live yet",
+      "draftHint": "Check the steps, then activate it from the editor.",
+      "stepsLabel": "Steps",
+      "moreActions": "More actions",
+      "phase": {
+        "start": "Start",
+        "talk": "Messages",
+        "ask": "Questions",
+        "decide": "Decisions",
+        "finish": "Finish"
+      }
     },
     "edit": {
       "notFound": "Flow not found.",
@@ -1555,7 +1859,10 @@
           "label": "End",
           "blurb": "Ends the flow"
         }
-      }
+      },
+      "closePanel": "Close panel",
+      "nodeKey": "Node key",
+      "done": "Done"
     },
     "validation": {
       "noIssues": "No issues. Ready to activate.",
@@ -1681,7 +1988,7 @@
       "done": "Done",
       "dialogTitle": "Invite a teammate",
       "networkError": "Could not reach the server. Try again?",
-      "fallbackAccountName": "our wabi account",
+      "fallbackAccountName": "our ef.chat account",
       "dialogDesc": "Generate a one-time invite link. Share it via WhatsApp, Slack, or any channel you like — no email service required.",
       "roleLabel": "Role",
       "validForLabel": "Link valid for",
@@ -1698,7 +2005,7 @@
       "labelTooLong": "Label must be {max} characters or fewer",
       "copied": "Invite link copied",
       "clipboardBlocked": "Clipboard blocked — copy the link manually",
-      "whatsappMessage": "Join {accountName} on wabi using this link (valid for {expiresInDays} days): {url}",
+      "whatsappMessage": "Join {accountName} on ef.chat using this link (valid for {expiresInDays} days): {url}",
       "createFailed": "Failed to create invitation"
     },
     "tagsAndFields": {
@@ -1819,8 +2126,8 @@
       "saveResubmit": "Save & Resubmit",
       "submitApproval": "Submit for Approval",
       "deleteDialogTitle": "Delete template?",
-      "deleteMetaDesc": "\"{name}\" will be deleted from Meta and from wabi. Active broadcasts using this template will start failing on their next send. This can't be undone.",
-      "deleteLocalDesc": "\"{name}\" will be deleted from wabi. It was never submitted to Meta, so no remote cleanup is needed.",
+      "deleteMetaDesc": "\"{name}\" will be deleted from Meta and from ef.chat. Active broadcasts using this template will start failing on their next send. This can't be undone.",
+      "deleteLocalDesc": "\"{name}\" will be deleted from ef.chat. It was never submitted to Meta, so no remote cleanup is needed.",
       "deleting": "Deleting…",
       "delete": "Delete",
       "toastLoadFailed": "Failed to load templates",
@@ -1872,7 +2179,7 @@
       "notConnected": "Not Connected",
       "connectedDesc": "Your access token authenticates with Meta. See Registration status below for whether webhooks are actually wired.",
       "notConnectedDesc": "Configure your Meta API credentials below to connect your WhatsApp Business account.",
-      "registered": "Registered — Meta will deliver events to wabi",
+      "registered": "Registered — Meta will deliver events to ef.chat",
       "notRegistered": "Not registered — Meta will not deliver events",
       "verifyWithMeta": "Verify with Meta",
       "subscribedSince": "Subscribed since {date}. Click Verify with Meta if events stop arriving.",
@@ -1897,7 +2204,7 @@
       "twoStepPin": "Two-step verification PIN",
       "optional": "(optional)",
       "pinPlaceholder": "6-digit PIN from Meta WhatsApp Manager",
-      "pinHint": "Needed only to wire inbound messages for a production number. Set it in Meta Business Manager → WhatsApp Accounts → Phone Numbers → Two-step verification, then paste it here so wabi can subscribe the number — otherwise Meta routes inbound events to whichever app last claimed it (the symptom that hits second numbers under a shared WABA). Meta test numbers have no PIN and are pre-registered — leave this blank for them. Leaving it blank also keeps an existing registration untouched.",
+      "pinHint": "Needed only to wire inbound messages for a production number. Set it in Meta Business Manager → WhatsApp Accounts → Phone Numbers → Two-step verification, then paste it here so ef.chat can subscribe the number — otherwise Meta routes inbound events to whichever app last claimed it (the symptom that hits second numbers under a shared WABA). Meta test numbers have no PIN and are pre-registered — leave this blank for them. Leaving it blank also keeps an existing registration untouched.",
       "webhookTitle": "Webhook Configuration",
       "webhookDesc": "Use this URL as your webhook callback in the Meta App Dashboard.",
       "webhookUrl": "Webhook Callback URL",
@@ -2054,6 +2361,10 @@
         "dark": "dark"
       },
       "themes": {
+        "efchat": {
+          "name": "ef.chat",
+          "tagline": "Ink and white with the ef.form red mark. The brand default."
+        },
         "violet": {
           "name": "Violet",
           "tagline": "The default — confident, slightly playful."
@@ -2171,7 +2482,7 @@
     },
     "aiConfig": {
       "title": "Agent setup",
-      "description": "Bring your own OpenAI, Anthropic, or OpenAI-compatible API key. wabi calls the provider directly with your key — no per-seat AI fees, and your data stays yours. This powers AI-drafted replies in the inbox, the auto-reply bot, and the Playground.",
+      "description": "Bring your own OpenAI, Anthropic, or OpenAI-compatible API key. ef.chat calls the provider directly with your key — no per-seat AI fees, and your data stays yours. This powers AI-drafted replies in the inbox, the auto-reply bot, and the Playground.",
       "adminOnlyConfig": "Only admins and owners can change the AI configuration.",
       "loadFailed": "Failed to load AI configuration",
       "providerAndKey": "Provider & key",
@@ -2274,7 +2585,7 @@
     "titleJoin": "Create account & join",
     "title": "Create account",
     "descJoin": "Verify your email, then accept the invitation to join your team.",
-    "desc": "Get started with wabi",
+    "desc": "Get started with ef.chat",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "John Doe",
     "emailLabel": "Email",
@@ -2367,7 +2678,10 @@
     "retry": "Retry",
     "emptyTitle": "No notifications yet",
     "emptyDesc": "You'll see an alert here when someone assigns you a conversation.",
-    "unread": "Unread"
+    "unread": "Unread",
+    "unreadCount": "{count} unread",
+    "viewAll": "All",
+    "viewUnread": "Unread"
   },
   "Agents": {
     "title": "AI Agents",
@@ -2499,7 +2813,7 @@
     "welcome_message": {
       "name": "Welcome Message",
       "description": "Auto-reply to first-time contacts with a greeting.",
-      "text": "Hi! 👋 Thanks for reaching out. We'll get back to you shortly."
+      "text": "Hi! Thanks for reaching out. We'll get back to you shortly."
     },
     "out_of_office": {
       "name": "Out of Office",
@@ -2523,7 +2837,7 @@
       "name": "Welcome menu",
       "description": "Greet customers who type a keyword and route them to the right agent based on whether they're new or existing.",
       "keywords": "support,help,hi",
-      "text": "Hi! 👋 Welcome to support. Are you an existing customer or new here?",
+      "text": "Hi! Welcome to support. Are you an existing customer or new here?",
       "footer": "Tap a button below to continue.",
       "existingButton": "Existing customer",
       "newButton": "New customer",
@@ -2550,7 +2864,7 @@
     "lead_capture": {
       "name": "Lead capture",
       "description": "Greet first-time inbounds, capture name + email + company, then hand off to sales with the answers in the note.",
-      "intro": "Welcome! 👋 I'll ask a few quick questions so we can get you to the right person.",
+      "intro": "Welcome! I'll ask a few quick questions so we can get you to the right person.",
       "askName": "What's your name?",
       "askEmail": "Thanks {name}! What's your work email?",
       "askCompany": "Almost done — what's your company name?",
@@ -2931,7 +3245,7 @@
       "wabaIdDigits": "WhatsApp Business Account ID must contain only digits — copy it from Meta → WhatsApp → API Setup.",
       "pinDigits": "PIN must be exactly 6 digits.",
       "validateFailed": "Failed to validate configuration",
-      "numberLinkedElsewhere": "This WhatsApp phone number is already linked to another account on this instance. Each phone number can only be connected to one wabi user.",
+      "numberLinkedElsewhere": "This WhatsApp phone number is already linked to another account on this instance. Each phone number can only be connected to one ef.chat user.",
       "encryptFailed": "Failed to encrypt token. Check that ENCRYPTION_KEY is a valid 64-character hex string in your environment variables.",
       "updateFailed": "Failed to update configuration",
       "saveFailed": "Failed to save configuration",
@@ -2987,6 +3301,28 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    }
+  },
+  "Command": {
+    "placeholder": "Search or jump to…",
+    "empty": "No results",
+    "newBroadcast": "New broadcast",
+    "newAutomation": "New automation",
+    "whatsapp": "WhatsApp settings",
+    "templates": "Message templates",
+    "members": "Team members",
+    "apiKeys": "API keys",
+    "group": {
+      "pages": "Pages",
+      "actions": "Actions",
+      "settings": "Settings"
+    }
+  },
+  "Common": {
+    "table": {
+      "selectAll": "Select all rows",
+      "selected": "{count} selected",
+      "clear": "Clear selection"
     }
   }
 }

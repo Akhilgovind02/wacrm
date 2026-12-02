@@ -27,14 +27,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
-import {
-  AlertTriangle,
-  CheckCircle,
-  Loader2,
-  MailX,
-  ShieldCheck,
-  UsersRound,
-} from 'lucide-react';
+import { WarningIcon as AlertTriangle, CheckCircleIcon as CheckCircle, CircleNotchIcon as Loader2, EnvelopeSimpleIcon as MailX, ShieldCheckIcon as ShieldCheck, UsersIcon as UsersRound } from "@phosphor-icons/react";
 
 import { Button } from '@/components/ui/button';
 import {
@@ -227,7 +220,7 @@ export default function JoinPage() {
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10">
-            <MailX className="h-6 w-6 text-red-400" />
+            <MailX className="h-6 w-6 text-status-critical" />
           </div>
           <CardTitle className="text-xl text-foreground">
             {t(`fail.${failKey}Title`)}
@@ -357,7 +350,7 @@ export default function JoinPage() {
           <DialogContent className="bg-popover border-border sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-                <AlertTriangle className="size-4 text-amber-400" />
+                <AlertTriangle className="size-4 text-status-warning" />
                 {t('conflictTitle', { name: peek.account_name })}
               </DialogTitle>
               <DialogDescription className="text-muted-foreground">

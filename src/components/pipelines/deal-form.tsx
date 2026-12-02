@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { SelectMenu } from "@/components/page/select-menu"
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -28,13 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Check,
-  X,
-  Trash2,
-  MessageSquare,
-  Loader2,
-} from "lucide-react";
+import { CheckIcon as Check, XIcon as X, TrashIcon as Trash2, ChatIcon as MessageSquare, CircleNotchIcon as Loader2 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
@@ -307,7 +302,7 @@ export function DealForm({
                 placeholder={t("searchContacts")}
                 className="border-border bg-muted text-foreground"
               />
-              <select
+              <SelectMenu
                 value={contactId}
                 onChange={(e) => {
                   setContactId(e.target.value);
@@ -323,7 +318,7 @@ export function DealForm({
                     {c.name || c.phone}
                   </option>
                 ))}
-              </select>
+              </SelectMenu>
 
               {linkedConversation && (
                 <Link
@@ -350,7 +345,7 @@ export function DealForm({
               </div>
               <div className="grid gap-2">
                 <Label className="text-muted-foreground">{t("currency")}</Label>
-                <select
+                <SelectMenu
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                   className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
@@ -360,7 +355,7 @@ export function DealForm({
                       {c.code}
                     </option>
                   ))}
-                </select>
+                </SelectMenu>
               </div>
             </div>
 
@@ -376,7 +371,7 @@ export function DealForm({
 
             <div className="grid gap-2">
               <Label className="text-muted-foreground">{t("stage")}</Label>
-              <select
+              <SelectMenu
                 value={stageId}
                 onChange={(e) => setStageId(e.target.value)}
                 className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
@@ -386,12 +381,12 @@ export function DealForm({
                     {s.name}
                   </option>
                 ))}
-              </select>
+              </SelectMenu>
             </div>
 
             <div className="grid gap-2">
               <Label className="text-muted-foreground">{t("assignedTo")}</Label>
-              <select
+              <SelectMenu
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
                 className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
@@ -402,7 +397,7 @@ export function DealForm({
                     {p.full_name || p.email}
                   </option>
                 ))}
-              </select>
+              </SelectMenu>
             </div>
 
             <div className="grid gap-2">
@@ -488,7 +483,7 @@ export function DealForm({
             {deal &&
               (confirmDelete ? (
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs">
-                  <span className="text-red-300">{t("deletePrompt")}</span>
+                  <span className="text-status-critical">{t("deletePrompt")}</span>
                   <div className="flex gap-1">
                     <button
                       type="button"
@@ -512,7 +507,7 @@ export function DealForm({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs text-red-400 hover:text-red-300"
+                  className="mt-3 flex w-full items-center justify-center gap-1 text-xs text-status-critical hover:text-status-critical"
                 >
                   <Trash2 className="h-3 w-3" />
                   {t("deleteDeal")}

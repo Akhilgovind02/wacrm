@@ -41,7 +41,13 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
-    "menuSignOut": "로그아웃"
+    "menuSignOut": "로그아웃",
+    "sectionCustomers": "고객",
+    "sectionEngage": "참여",
+    "sectionWorkspace": "워크스페이스",
+    "navHome": "홈",
+    "navCampaigns": "캠페인",
+    "navDeals": "딜"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -60,7 +66,12 @@
     "menuSettings": "설정",
     "menuSignOut": "로그아웃",
     "flows": "플로우",
-    "aiAgents": "AI 에이전트"
+    "aiAgents": "AI 에이전트",
+    "crumbNew": "새로 만들기",
+    "crumbEdit": "편집",
+    "crumbLogs": "로그",
+    "crumbRuns": "실행",
+    "crumbDetails": "상세"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -318,7 +329,8 @@
         },
         "previewTitle": "여기에 지표가 표시됩니다",
         "previewHint": "고객이 메시지를 보내기 시작하면 이 페이지에 대기 중인 고객, 팀의 답장 속도, 딜과 캠페인 현황이 표시됩니다.",
-        "previewAction": "인박스 열기"
+        "previewAction": "인박스 열기",
+        "skip": "건너뛰기"
       },
       "duration": {
         "seconds": "{value}초",
@@ -327,6 +339,66 @@
         "hoursOnly": "{value}시간",
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
+      },
+      "today": {
+        "waitingOnYou": "답장 대기",
+        "oldest": "가장 오래된 대기 {wait}",
+        "allAnswered": "모두 답장 완료",
+        "overTarget": "목표 초과 {count}",
+        "vsPrevious": "이전 기간 대비",
+        "noCompare": "이전 데이터 없음",
+        "noReplies": "아직 답장 없음",
+        "targetLabel": "목표 {target}",
+        "readOf": "{delivered}건 중 {read}건 읽음",
+        "priorityTitle": "우선 답장",
+        "colCustomer": "고객",
+        "colWaiting": "대기",
+        "colWindow": "무료 답장 시간",
+        "since": "{time}부터",
+        "windowClosed": "시간 종료",
+        "windowLeft": "{time} 남음",
+        "reply": "답장",
+        "sendTemplate": "템플릿 보내기",
+        "attentionTitle": "확인 필요",
+        "attentionEmpty": "확인할 항목 없음",
+        "attentionEmptyHint": "발송 실패, 곧 닫히는 대화, 오류 난 플로우가 여기에 표시됩니다.",
+        "attention": {
+          "failed": {
+            "title": "메시지 {count}건 실패",
+            "body": "지난 24시간 동안 WhatsApp이 전달하지 못했습니다.",
+            "action": "이유 보기"
+          },
+          "flow": {
+            "title": "플로우 “{name}” {count}회 실패",
+            "body": "이 플로우의 고객이 답장을 받지 못하고 있습니다.",
+            "action": "플로우 열기"
+          },
+          "closing": {
+            "title": "2시간 안에 답장 시간 {count}개 종료",
+            "body": "그 후에는 유료 템플릿만 보낼 수 있습니다.",
+            "action": "지금 답장"
+          },
+          "automations": {
+            "title": "자동화 실행 {count}건 실패",
+            "body": "실행 기록에서 실패한 단계를 확인하세요.",
+            "action": "자동화 열기"
+          },
+          "unassigned": {
+            "title": "담당자 없는 대화 {count}개",
+            "body": "아무도 기다리지 않도록 담당자를 지정하세요.",
+            "action": "배정"
+          },
+          "templates": {
+            "title": "템플릿 {count}개 거절됨",
+            "body": "Meta가 거절했습니다. 수정 후 다시 보내세요.",
+            "action": "템플릿 수정"
+          }
+        },
+        "hourlyTitle": "시간대별 메시지",
+        "hourlyPeak": "고객은 {hour}쯤 가장 많이 메시지를 보냅니다",
+        "hourlyNone": "이 기간에 메시지 없음",
+        "hourlyAvg": "평균 수신",
+        "hourlyNow": "현재 시간"
       }
     }
   },
@@ -350,7 +422,22 @@
       "clearAll": "모두 지우기",
       "noConversations": "대화를 찾을 수 없습니다",
       "noMessagesYet": "아직 메시지가 없습니다",
-      "unknown": "알 수 없음"
+      "unknown": "알 수 없음",
+      "views": "보기",
+      "inbox": "받은편지함",
+      "filterMine": "내 받은편지함",
+      "sort": "정렬",
+      "sortNewest": "최신순",
+      "sortOldest": "오래된순",
+      "sortWaiting": "오래 기다린 순",
+      "emptyMineTitle": "나에게 배정된 대화 없음",
+      "emptyMineHint": "나에게 배정된 진행 중 대화가 여기에 표시됩니다.",
+      "keyboardHint": "J / K 이동, E 종료",
+      "waitingFor": "{time} 대기 중",
+      "you": "나",
+      "laneClosing": "곧 응답 시간 종료",
+      "laneWaiting": "답장 대기",
+      "laneRest": "답장 완료"
     },
     "messageThread": {
       "backToConversations": "대화 목록으로 돌아가기",
@@ -388,7 +475,16 @@
       "assigneeNoLongerMember": "해당 팀원은 더 이상 이 계정의 멤버가 아닙니다",
       "networkError": "네트워크 오류",
       "documentFallback": "문서",
-      "you": "나"
+      "you": "나",
+      "windowClosed": "응답 창 닫힘",
+      "assignToMe": "나에게 배정",
+      "reopen": "다시 열기",
+      "close": "종료",
+      "closeHint": "종료하고 다음 대화로 이동 (E)",
+      "moreActions": "더 보기",
+      "markPending": "보류로 표시",
+      "markOpen": "진행 중으로 표시",
+      "statusUpdateFailed": "대화 상태를 업데이트할 수 없습니다"
     },
     "sessionTimer": {
       "expired": "만료됨",
@@ -397,7 +493,7 @@
       "noCustomerMessages": "고객 메시지 없음"
     },
     "composer": {
-      "draftHint": "✨를 눌러 AI로 답장 초안을 작성하세요 — 보내기 전에 수정할 수 있습니다",
+      "draftHint": "AI 버튼으로 답장 초안을 만드세요. 보내기 전에 수정할 수 있습니다.",
       "sessionExpiredHint": "24시간 세션이 만료되었습니다. 다시 연결하려면 템플릿을 사용하세요.",
       "templates": "템플릿",
       "readOnlyPlaceholder": "읽기 전용 — 뷰어는 열람만 가능하고 답장할 수 없습니다",
@@ -439,7 +535,9 @@
         "document": "문서",
         "audio": "오디오"
       },
-      "uploadFailed": "업로드에 실패했습니다."
+      "uploadFailed": "업로드에 실패했습니다.",
+      "windowClosedTitle": "응답 창 닫힘",
+      "windowClosedBody": "고객이 24시간 동안 메시지를 보내지 않았습니다. 승인된 템플릿을 보내 대화를 다시 시작하세요."
     },
     "bubble": {
       "photo": "사진",
@@ -525,7 +623,9 @@
       "removeTag": "{tag} 태그 제거",
       "tagUpdateFailed": "연락처 태그를 업데이트하지 못했습니다.",
       "noDeals": "딜 없음",
-      "addNotePlaceholder": "메모 추가..."
+      "addNotePlaceholder": "메모 추가...",
+      "contact": "연락처",
+      "details": "상세"
     },
     "aiBanner": {
       "pausedTitle": "이 대화에서 AI 어시스턴트가 일시 중지됨",
@@ -584,7 +684,16 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "segments": "세그먼트",
+      "allContacts": "전체 연락처",
+      "statTotal": "전체 연락처",
+      "statRecent": "30일 내 추가",
+      "statRecentHint": "이번 달 새 연락처",
+      "statTags": "태그",
+      "statTagsHint": "태그로 대상 그룹을 만드세요",
+      "prevPage": "이전",
+      "nextPage": "다음"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -632,7 +741,8 @@
         "tags": "태그",
         "noTags": "태그 없음",
         "noDeals": "딜 없음",
-        "addNotePlaceholder": "메모 추가..."
+        "addNotePlaceholder": "메모 추가...",
+        "overview": "개요"
       },
       "actions": {
         "edit": "수정",
@@ -684,7 +794,34 @@
       "toastCustomFieldsFailed": "커스텀 필드를 저장하지 못했습니다",
       "toastTemplateSent": "\"{name}\" 템플릿을 보냈습니다",
       "toastTemplateFailed": "템플릿을 보내지 못했습니다: {reason}",
-      "networkError": "네트워크 오류"
+      "networkError": "네트워크 오류",
+      "prevRecord": "이전 연락처",
+      "nextRecord": "다음 연락처",
+      "resize": "드래그하여 크기 조절",
+      "crumbContacts": "연락처",
+      "chipActive": "진행 중 대화",
+      "openChat": "대화 열기",
+      "addNoteBtn": "메모",
+      "activityLine": "마지막 메시지 {ago} · 30일간 메시지 {count}건",
+      "activityNone": "이 연락처와 아직 WhatsApp 메시지가 없습니다.",
+      "statMessages": "30일간 메시지 {count}건",
+      "statNotes": "메모 {count}개",
+      "statDeals": "거래 {count}건",
+      "knownSince": "등록일",
+      "linkedDeals": "거래",
+      "profileTitle": "프로필",
+      "recentTitle": "최근 메시지",
+      "notesTitle": "메모 {count}",
+      "notePlaceholder": "팀 메모를 쓰세요. Cmd+Enter로 저장",
+      "mediaMessage": "미디어 메시지",
+      "noDealsYet": "아직 거래가 없습니다.",
+      "addTag": "태그",
+      "removeTag": "태그 제거",
+      "deleteNote": "메모 삭제",
+      "qMessages": "30일 메시지",
+      "qDeals": "진행 거래",
+      "qLast": "마지막 메시지",
+      "notesHeading": "메모"
     },
     "importModal": {
       "title": "연락처 가져오기",
@@ -786,7 +923,11 @@
         "proposalSent": "제안서 발송",
         "negotiation": "협상",
         "won": "성사"
-      }
+      },
+      "title": "거래",
+      "metaDeals": "거래 {count}건 · 단계 {stages}개",
+      "viewBoard": "보드",
+      "viewTable": "표"
     },
     "board": {
       "dropDealHere": "여기에 딜을 놓으세요",
@@ -795,7 +936,9 @@
     "card": {
       "noContact": "연락처 없음",
       "won": "성사",
-      "lost": "실패"
+      "lost": "실패",
+      "due": "{date} 마감",
+      "unassigned": "담당자 없음"
     },
     "form": {
       "editDeal": "딜 수정",
@@ -878,14 +1021,27 @@
       "wonThisMonthTooltip": "이번 달 1일 이후 성사로 표시된 딜입니다.",
       "lostThisMonth": "이번 달 실패",
       "lostThisMonthTooltip": "이번 달 1일 이후 실패로 표시된 딜입니다.",
-      "howCalculated": "{label} 계산 방법"
+      "howCalculated": "{label} 계산 방법",
+      "dealsCount": "거래 {count}건",
+      "byStageOdds": "단계별 확률",
+      "lostCount": "{count}건 실패"
+    },
+    "table": {
+      "deal": "거래",
+      "stage": "단계",
+      "value": "금액",
+      "closeDate": "마감일",
+      "owner": "담당자",
+      "status": "상태",
+      "open": "진행 중",
+      "empty": "이 파이프라인에 거래가 없습니다."
     }
   },
   "Broadcasts": {
     "page": {
-      "title": "브로드캐스트",
+      "title": "캠페인",
       "subtitle": "승인된 템플릿을 사용해 연락처에 대량 메시지를 보내세요.",
-      "newBroadcast": "새 브로드캐스트",
+      "newBroadcast": "새 캠페인",
       "noBroadcastsYet": "아직 브로드캐스트가 없습니다",
       "createFirst": "첫 브로드캐스트를 만들어 연락처에 대규모로 도달해보세요.",
       "table": {
@@ -899,7 +1055,26 @@
       },
       "errorLoad": "브로드캐스트를 불러오지 못했습니다",
       "broadcastInProgress": "브로드캐스트 진행 중",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "metaCount": "캠페인 {count}개 · 발송 중 {sending}개",
+      "statSent": "보낸 메시지",
+      "statAcross": "캠페인 {count}개 합계",
+      "statDelivered": "전달됨",
+      "statRead": "읽음",
+      "statReplied": "답장",
+      "viewAll": "전체",
+      "viewEmpty": "이 보기에 캠페인이 없습니다.",
+      "openReport": "전체 보고서 열기",
+      "failedCount": "메시지 {count}건 실패",
+      "failedHint": "보고서에서 실패 이유를 확인하고 다시 시도하세요.",
+      "viewAllCampaigns": "전체 캠페인",
+      "statReadOf": "전달 {delivered}건 중 {read}건",
+      "statFailed": "실패",
+      "statFailedHint": "WhatsApp이 전달하지 못한 메시지",
+      "byStage": "메시지별 현재 상태",
+      "searchPlaceholder": "캠페인 검색",
+      "needsLook": "확인 필요",
+      "allGood": "모두 전달됨"
     },
     "status": {
       "draft": "초안",
@@ -961,10 +1136,46 @@
       "toastResumeStartedCapped": "{count}명에게 백그라운드로 발송 중입니다. 나머지 {remaining}명은 한 번 더 실행해야 합니다.",
       "toastResumeFailed": "이어서 발송할 수 없습니다: {error}",
       "unknownError": "알 수 없는 오류",
-      "unknownContact": "알 수 없음"
+      "unknownContact": "알 수 없음",
+      "heroLabel": "지금까지 전달됨",
+      "heroOf": "/ {total}",
+      "heroRead": "전달된 메시지의 {percent}% 읽음",
+      "ofRecipients": "수신자",
+      "ofSent": "발송",
+      "ofDelivered": "전달",
+      "ofRead": "읽음",
+      "stepDone": "완료",
+      "stepShare": "{base} 대비 {percent}%",
+      "moreActions": "더 보기",
+      "searchRecipients": "이름 또는 전화번호 검색",
+      "aboutTitle": "캠페인 정보",
+      "aboutTemplate": "템플릿",
+      "aboutLanguage": "언어",
+      "aboutRecipients": "수신자",
+      "aboutCreated": "생성일",
+      "aboutScheduled": "예약 시간",
+      "messageTitle": "메시지",
+      "deleteTitle": "이 캠페인을 삭제할까요?",
+      "fixTitle": "문제가 있나요?",
+      "fixHint": "빠른 해결",
+      "factRemaining": "남음",
+      "factSent": "발송",
+      "stepsTitle": "전달 단계",
+      "step_done": "완료",
+      "step_active": "진행 중",
+      "step_next": "다음",
+      "rateTitle": "읽음률",
+      "rateDelivered": "전달",
+      "rateRead": "읽음",
+      "failedAlert": "메시지 {count}건 실패",
+      "failedAlertHint": "아래 오류 열을 확인하고 원인을 고친 뒤 다시 시도하세요.",
+      "deliveryTitle": "전달",
+      "recipientsTitle": "수신자",
+      "working": "처리 중…",
+      "step_stopped": "중단됨"
     },
     "new": {
-      "title": "새 브로드캐스트",
+      "title": "새 캠페인",
       "subtitle": "연락처에 보낼 브로드캐스트 메시지를 만듭니다.",
       "steps": {
         "template": "템플릿",
@@ -979,7 +1190,32 @@
       "toastDraftSaved": "초안이 저장되었습니다",
       "broadcastFailed": "브로드캐스트 실패",
       "toastSendTakenOver": "다른 전송 작업이 이 브로드캐스트를 넘겨받아 이 탭에서는 전송을 중단했습니다. 브로드캐스트를 열어 진행 상황을 확인하세요.",
-      "toastSendInterrupted": "서버 연결이 끊겨 전송이 중단되었습니다. 브로드캐스트를 열고 이어서 발송을 눌러 남은 수신자에게 보내세요. 버튼은 5분 이내에 표시됩니다."
+      "toastSendInterrupted": "서버 연결이 끊겨 전송이 중단되었습니다. 브로드캐스트를 열고 이어서 발송을 눌러 남은 수신자에게 보내세요. 버튼은 5분 이내에 표시됩니다.",
+      "subtitleOnePage": "짧은 4단계입니다. 오른쪽 미리보기가 바로 바뀝니다.",
+      "back": "캠페인으로 돌아가기",
+      "checkTemplate": "템플릿 선택됨",
+      "checkAudience": "대상: {type}",
+      "checkName": "캠페인 이름 있음",
+      "readyTitle": "보낼 준비",
+      "pickTemplateFirst": "먼저 위에서 템플릿을 고르세요.",
+      "audienceType": {
+        "all": "전체 연락처",
+        "tags": "태그별",
+        "custom_field": "필드별",
+        "csv": "CSV 업로드"
+      },
+      "sectionHint": {
+        "template": "Meta 승인 완료",
+        "audience": "받는 사람",
+        "personalize": "변수 채우기",
+        "send": "이름, 예약, 보내기"
+      },
+      "saveDraftTop": "임시 저장",
+      "stepsLabel": "캠페인 단계",
+      "stepOf": "{total}단계 중 {n} ·",
+      "cancel": "취소",
+      "prev": "이전",
+      "continueTo": "{step}(으)로 계속"
     },
     "wizard": {
       "next": "다음",
@@ -990,7 +1226,21 @@
         "subtitle": "브로드캐스트에 사용할 승인된 메시지 템플릿을 선택하세요.",
         "noTemplates": "사용 가능한 템플릿이 없습니다.",
         "createFirst": "먼저 설정에서 템플릿을 만드세요.",
-        "errorLoad": "템플릿을 불러오지 못했습니다"
+        "errorLoad": "템플릿을 불러오지 못했습니다",
+        "blank": "빈칸 {n}",
+        "blanks": "채울 빈칸 {count}개",
+        "buttons": "버튼 {count}개",
+        "plainText": "텍스트만",
+        "header": {
+          "image": "이미지",
+          "video": "동영상",
+          "document": "문서"
+        },
+        "category": {
+          "Marketing": "마케팅",
+          "Utility": "유틸리티",
+          "Authentication": "인증 코드"
+        }
       },
       "selectAudience": {
         "title": "대상 선택",
@@ -1094,7 +1344,7 @@
         "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다.",
         "costTitle": "Estimated WhatsApp cost (paid to Meta)",
         "costCategory": "{category} template · priced by each recipient's country",
-        "costNote": "Estimate from Meta's list prices. You pay Meta directly; wabi adds 0% markup. Replies inside an open 24-hour chat or 72 hours after an ad click can be free."
+        "costNote": "Estimate from Meta's list prices. You pay Meta directly; ef.chat adds 0% markup. Replies inside an open 24-hour chat or 72 hours after an ad click can be free."
       }
     },
     "sending": {
@@ -1110,6 +1360,10 @@
       "apiRequestFailed": "브로드캐스트 API 요청 실패",
       "noPhoneOnContact": "연락처에 전화번호가 없습니다",
       "unknownError": "알 수 없는 오류"
+    },
+    "preview": {
+      "title": "미리보기",
+      "empty": "템플릿을 선택하면 메시지가 보입니다"
     }
   },
   "Automations": {
@@ -1144,7 +1398,23 @@
         "duplicateError": "복제하지 못했습니다",
         "deleteError": "삭제하지 못했습니다"
       },
-      "loadFailed": "자동화를 불러오지 못했습니다"
+      "loadFailed": "자동화를 불러오지 못했습니다",
+      "statActive": "활성",
+      "statOf": "/ {total}",
+      "statRuns": "총 실행",
+      "statLastRun": "마지막 실행",
+      "viewAll": "전체",
+      "viewActive": "활성",
+      "viewPaused": "일시 중지",
+      "when": "조건",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "noDescription": "설명 없음",
+      "colName": "자동화",
+      "colStatus": "상태",
+      "viewEmpty": "이 보기에 자동화가 없습니다.",
+      "pausedTitle": "일시 중지",
+      "pausedHint": "꺼져 있어 실행되지 않습니다. 준비되면 켜세요."
     },
     "edit": {
       "loading": "불러오는 중...",
@@ -1354,7 +1624,17 @@
         },
         "when": "{subject} 조건",
         "noUrl": "URL 없음"
-      }
+      },
+      "crumbAutomations": "자동화",
+      "statusOn": "켜짐",
+      "statusOff": "꺼짐",
+      "colWhen": "조건",
+      "colWorkflow": "워크플로",
+      "colThen": "실행",
+      "nameLabel": "이름",
+      "descriptionLabel": "설명",
+      "descriptionPlaceholder": "이 자동화의 목적을 한 줄로",
+      "summary": "“{trigger}” 발생 시 {count}단계 실행."
     }
   },
   "Flows": {
@@ -1390,7 +1670,31 @@
       "triggerKeyword": "트리거 조건: {keywords}",
       "triggerFirstInbound": "연락처의 첫 수신 메시지에서 트리거됨",
       "triggerManual": "수동 트리거",
-      "cloneFailedStatus": "복제 실패: {status}"
+      "cloneFailedStatus": "복제 실패: {status}",
+      "viewAll": "전체",
+      "layoutGrid": "그리드",
+      "layoutTable": "표",
+      "colName": "플로우",
+      "colTrigger": "시작 조건",
+      "colStatus": "상태",
+      "colRuns": "실행",
+      "colUpdated": "수정일",
+      "searchPlaceholder": "플로우 검색",
+      "viewEmpty": "이 보기에 플로우가 없습니다.",
+      "stepsTitle": "{count}단계",
+      "moreSteps": "편집기에 {count}개 더",
+      "openEditor": "편집기 열기",
+      "draftTitle": "아직 활성화 안 됨",
+      "draftHint": "단계를 확인한 뒤 편집기에서 활성화하세요.",
+      "stepsLabel": "단계",
+      "moreActions": "더 보기",
+      "phase": {
+        "start": "시작",
+        "talk": "메시지",
+        "ask": "질문",
+        "decide": "분기",
+        "finish": "종료"
+      }
     },
     "edit": {
       "notFound": "플로우를 찾을 수 없습니다.",
@@ -1555,7 +1859,10 @@
           "label": "종료",
           "blurb": "플로우를 종료합니다"
         }
-      }
+      },
+      "closePanel": "패널 닫기",
+      "nodeKey": "노드 키",
+      "done": "완료"
     },
     "validation": {
       "noIssues": "문제가 없습니다. 활성화할 준비가 되었습니다.",
@@ -1681,7 +1988,7 @@
       "done": "완료",
       "dialogTitle": "팀원 초대",
       "networkError": "서버에 연결할 수 없습니다. 다시 시도할까요?",
-      "fallbackAccountName": "우리 wabi 계정",
+      "fallbackAccountName": "우리 ef.chat 계정",
       "dialogDesc": "일회용 초대 링크를 생성합니다. WhatsApp, Slack 등 원하는 채널로 공유하세요 — 이메일 서비스가 필요하지 않습니다.",
       "roleLabel": "역할",
       "validForLabel": "링크 유효 기간",
@@ -2054,6 +2361,10 @@
         "dark": "다크"
       },
       "themes": {
+        "efchat": {
+          "name": "ef.chat",
+          "tagline": "Ink and white with the ef.form red mark. The brand default."
+        },
         "violet": {
           "name": "바이올렛",
           "tagline": "자신감에 경쾌함을 더한 기본 테마입니다."
@@ -2367,7 +2678,10 @@
     "retry": "다시 시도",
     "emptyTitle": "아직 알림이 없습니다",
     "emptyDesc": "누군가 대화를 배정하면 여기에 알림이 표시됩니다.",
-    "unread": "읽지 않음"
+    "unread": "읽지 않음",
+    "unreadCount": "읽지 않음 {count}",
+    "viewAll": "전체",
+    "viewUnread": "읽지 않음"
   },
   "Agents": {
     "title": "AI 에이전트",
@@ -2499,7 +2813,7 @@
     "welcome_message": {
       "name": "환영 메시지",
       "description": "처음 연락한 연락처에게 인사말로 자동 응답합니다.",
-      "text": "안녕하세요! 👋 연락 주셔서 감사합니다. 곧 답변드리겠습니다."
+      "text": "안녕하세요! 연락 주셔서 감사합니다. 곧 답변드리겠습니다."
     },
     "out_of_office": {
       "name": "부재중",
@@ -2523,7 +2837,7 @@
       "name": "환영 메뉴",
       "description": "키워드를 입력한 고객을 맞이하고 신규 또는 기존 고객 여부에 따라 적합한 상담원에게 연결합니다.",
       "keywords": "지원,도움,안녕",
-      "text": "안녕하세요! 👋 고객 지원에 오신 것을 환영합니다. 기존 고객이신가요, 신규 고객이신가요?",
+      "text": "안녕하세요! 고객 지원에 오신 것을 환영합니다. 기존 고객이신가요, 신규 고객이신가요?",
       "footer": "계속하려면 아래 버튼을 누르세요.",
       "existingButton": "기존 고객",
       "newButton": "신규 고객",
@@ -2550,7 +2864,7 @@
     "lead_capture": {
       "name": "리드 수집",
       "description": "처음 문의한 고객을 맞이하고 이름 + 이메일 + 회사를 수집한 뒤, 답변을 메모에 담아 영업팀에 인계합니다.",
-      "intro": "환영합니다! 👋 적합한 담당자에게 연결해 드리기 위해 몇 가지 간단한 질문을 드리겠습니다.",
+      "intro": "환영합니다! 적합한 담당자에게 연결해 드리기 위해 몇 가지 간단한 질문을 드리겠습니다.",
       "askName": "성함이 어떻게 되시나요?",
       "askEmail": "감사합니다, {name}님! 업무용 이메일 주소를 알려주세요.",
       "askCompany": "거의 끝났습니다 — 회사 이름이 무엇인가요?",
@@ -2931,7 +3245,7 @@
       "wabaIdDigits": "WhatsApp Business Account ID는 숫자만 포함해야 합니다 — Meta → WhatsApp → API Setup에서 복사하세요.",
       "pinDigits": "PIN은 정확히 6자리여야 합니다.",
       "validateFailed": "설정을 검증하지 못했습니다",
-      "numberLinkedElsewhere": "이 WhatsApp 전화번호는 이미 이 인스턴스의 다른 계정에 연결되어 있습니다. 각 전화번호는 하나의 wabi 사용자에만 연결할 수 있습니다.",
+      "numberLinkedElsewhere": "이 WhatsApp 전화번호는 이미 이 인스턴스의 다른 계정에 연결되어 있습니다. 각 전화번호는 하나의 ef.chat 사용자에만 연결할 수 있습니다.",
       "encryptFailed": "토큰을 암호화하지 못했습니다. 환경 변수의 ENCRYPTION_KEY가 유효한 64자 16진수 문자열인지 확인하세요.",
       "updateFailed": "설정을 업데이트하지 못했습니다",
       "saveFailed": "설정을 저장하지 못했습니다",
@@ -2987,6 +3301,28 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    }
+  },
+  "Command": {
+    "placeholder": "검색 또는 이동…",
+    "empty": "결과 없음",
+    "newBroadcast": "새 브로드캐스트",
+    "newAutomation": "새 자동화",
+    "whatsapp": "WhatsApp 설정",
+    "templates": "메시지 템플릿",
+    "members": "팀원",
+    "apiKeys": "API 키",
+    "group": {
+      "pages": "페이지",
+      "actions": "작업",
+      "settings": "설정"
+    }
+  },
+  "Common": {
+    "table": {
+      "selectAll": "모든 행 선택",
+      "selected": "{count}개 선택됨",
+      "clear": "선택 해제"
     }
   }
 }

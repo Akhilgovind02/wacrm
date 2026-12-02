@@ -15,7 +15,7 @@ import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
 import { toast } from "sonner";
-import { WifiOff } from "lucide-react";
+import { WifiSlashIcon as WifiOff } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
   applyMessageUpdate,
@@ -31,7 +31,7 @@ const CONTACT_PANEL_STORAGE_KEY = "wacrm:inbox:contact-panel-open";
 // The width at which the contact panel fits beside the thread, matching the
 // `lg:` prefix on its wrapper below (Tailwind's `lg` is 64rem). Kept next to
 // the wrapper's breakpoint so the two can't quietly drift apart.
-const CONTACT_PANEL_MEDIA_QUERY = "(min-width: 64rem)";
+const CONTACT_PANEL_MEDIA_QUERY = "(min-width: 80rem)";
 
 // `useSearchParams` (the `?c=<id>` deep link below) requires a Suspense
 // boundary or the production build bails to CSR and errors out. Thin
@@ -548,16 +548,32 @@ function InboxPageInner() {
     []
   );
 
+  // Visible list order, reported by ConversationList, for close-and-next.
+  const visibleRef = useRef<Conversation[]>([]);
+  const handleVisibleChange = useCallback((visible: Conversation[]) => {
+    visibleRef.current = visible;
+  }, []);
+
   const handleStatusChange = useCallback(
     (conversationId: string, status: ConversationStatus) => {
+      // Front-style: closing the open thread moves straight to the next one.
+      // Computed before the state update, from the pre-close visible order.
+      let next: Conversation | undefined;
+      if (status === "closed" && activeConversation?.id === conversationId) {
+        const list = visibleRef.current;
+        const i = list.findIndex((c) => c.id === conversationId);
+        if (i !== -1) next = list[i + 1] ?? list[i - 1];
+      }
       setConversations((prev) =>
         prev.map((c) => (c.id === conversationId ? { ...c, status } : c))
       );
-      if (activeConversation?.id === conversationId) {
+      if (next) {
+        handleSelectConversation(next);
+      } else if (activeConversation?.id === conversationId) {
         setActiveConversation((prev) => (prev ? { ...prev, status } : prev));
       }
     },
-    [activeConversation]
+    [activeConversation, handleSelectConversation]
   );
 
   const handleAssignChange = useCallback(
@@ -593,14 +609,15 @@ function InboxPageInner() {
           so it pushes the panels down instead of overlapping them. */}
       {whatsappConnected === false && (
         <div className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2">
-          <WifiOff className="h-4 w-4 text-amber-400" />
-          <p className="text-xs text-amber-400">
+          <WifiOff className="h-4 w-4 text-status-warning" />
+          <p className="text-xs text-status-warning">
             {t("whatsappNotConnected")}
           </p>
         </div>
       )}
 
-      <div className="flex flex-1 overflow-hidden">
+      {/* Columns as separate cards on the canvas (refs: Mise / inbox ref). */}
+      <div className="flex flex-1 gap-3 overflow-hidden lg:p-3">
         {/* Left panel: Conversation list.
             Hidden on mobile when a conversation is selected so the
             thread can occupy the full width. Always visible on lg+. */}
@@ -617,6 +634,7 @@ function InboxPageInner() {
             onConversationsLoaded={handleConversationsLoaded}
             resyncToken={resyncToken}
             initialFilter={parseInboxFilter(searchParams.get("filter"))}
+            onVisibleChange={handleVisibleChange}
           />
         </div>
 
@@ -658,8 +676,8 @@ function InboxPageInner() {
             agent hasn't collapsed it via the thread-header toggle (#258).
             Below `lg` it isn't rendered at all (`panelFits`), so the
             toggle — which is itself desktop-only — never affects it. */}
-        {contactPanelOpen && panelFits && (
-          <div className="hidden lg:block">
+        {contactPanelOpen && panelFits && activeContact && (
+          <div className="hidden xl:block">
             <ContactSidebar contact={activeContact} />
           </div>
         )}

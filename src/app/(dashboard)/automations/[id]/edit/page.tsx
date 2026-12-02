@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Loader2 } from "lucide-react"
+import { CircleNotchIcon as Loader2 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl"
 
 import {
@@ -53,7 +53,7 @@ export default function EditAutomationPage({
   if (error) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-3">
-        <p className="text-sm text-red-400">{error}</p>
+        <p className="text-sm text-status-critical">{error}</p>
         <button
           onClick={() => router.push("/automations")}
           className="text-sm text-primary hover:text-primary/80"

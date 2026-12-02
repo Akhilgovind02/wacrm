@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Briefcase, ChevronDown, Plus, Radio, UserPlus, Zap } from 'lucide-react'
+import { BriefcaseIcon as Briefcase, CaretDownIcon as ChevronDown, PlusIcon as Plus, RadioIcon as Radio, UserPlusIcon as UserPlus, LightningIcon as Zap } from "@phosphor-icons/react";
 import { useTranslations } from 'next-intl'
 
 import { buttonVariants } from '@/components/ui/button'
@@ -72,7 +72,7 @@ export function OverviewHeader({
       <div className="min-w-0">
         {data ? (
           <>
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 className="text-[28px] leading-tight font-normal tracking-tight text-foreground">
               {firstName
                 ? t(`greeting.${partOfDay(new Date(now))}`, { name: firstName })
                 : t(`greetingNoName.${partOfDay(new Date(now))}`)}

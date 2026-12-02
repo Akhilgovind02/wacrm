@@ -45,6 +45,15 @@
    * --card-2) as Tailwind utilities: bg-card-2, bg-primary-soft,
    * bg-primary-soft-2, hover:bg-primary-hover. */
   --color-card-2: var(--card-2);
+  --color-brand: var(--brand);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-blue-soft: var(--accent-blue-soft);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-orange-soft: var(--accent-orange-soft);
+  --color-inset: var(--inset);
+  --color-line: var(--line);
+  --color-brand-soft: var(--brand-soft);
+  --shadow-card: var(--elev-card);
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-2: var(--primary-soft-2);
@@ -122,6 +131,15 @@ html[data-mode="dark"] {
   --status-warning: #fab219;
   --status-serious: #ec835a;
   --status-critical: #e05252;
+  --brand: var(--primary);
+  --brand-soft: var(--primary-soft);
+  --accent-blue: oklch(0.6 0.16 252);
+  --accent-blue-soft: oklch(0.6 0.16 252 / 0.12);
+  --accent-orange: oklch(0.75 0.15 58);
+  --accent-orange-soft: oklch(0.75 0.15 58 / 0.16);
+  --inset: var(--muted);
+  --line: var(--border);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.2);
 }
 
 html[data-mode="light"] {
@@ -241,5 +259,121 @@ html[data-theme="rose"] {
   }
   html {
     @apply font-sans;
+    /* Product density (Attio/Linear-like): text-sm = 13px, h-8 = 30px. */
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.012em;
   }
 }
+
+/* ef.chat theme = shadcn preset b1Yn7yRfs (nova, stone, phosphor, Inter),
+   tuned to the refs in docs/design-refs/v2 (Mise / Fixora): warm grey canvas,
+   white cards, near-black actions, blue + orange as the only accents.
+   To change: `npx shadcn apply <preset>`, then move its :root/.dark here. */
+html[data-theme="efchat"][data-mode="light"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.147 0.004 49.25);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.147 0.004 49.25);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.147 0.004 49.25);
+  --primary: oklch(0.216 0.006 56.043);
+  --primary-foreground: oklch(0.985 0.001 106.423);
+  --secondary: oklch(0.97 0.001 106.424);
+  --secondary-foreground: oklch(0.216 0.006 56.043);
+  --muted: oklch(0.97 0.001 106.424);
+  --muted-foreground: oklch(0.553 0.013 58.071);
+  --accent: oklch(0.97 0.001 106.424);
+  --accent-foreground: oklch(0.216 0.006 56.043);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.923 0.003 48.717);
+  --input: oklch(0.923 0.003 48.717);
+  --ring: oklch(0.709 0.01 56.259);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.623 0.214 259.815);
+  --chart-3: oklch(0.546 0.245 262.881);
+  --chart-4: oklch(0.488 0.243 264.376);
+  --chart-5: oklch(0.424 0.199 265.638);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0.001 106.423);
+  --sidebar-foreground: oklch(0.147 0.004 49.25);
+  --sidebar-primary: oklch(0.216 0.006 56.043);
+  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
+  --sidebar-accent: oklch(0.97 0.001 106.424);
+  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
+  --sidebar-border: oklch(0.923 0.003 48.717);
+  --sidebar-ring: oklch(0.709 0.01 56.259);
+  --background: oklch(0.962 0.004 85);
+  --sidebar: oklch(0.962 0.004 85);
+  --sidebar-accent: oklch(1 0 0);
+  --primary-hover: color-mix(in oklch, var(--primary) 88%, white);
+  --primary-soft: oklch(0.216 0.006 56 / 0.06);
+  --primary-soft-2: oklch(0.216 0.006 56 / 0.1);
+  --brand: #d81413;
+  --brand-soft: rgb(216 20 19 / 0.08);
+  --card-2: var(--muted);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.05);
+  /* ef core design system (docs/DESIGN.md): two data accents, an inset
+     surface for rows inside cards, one hairline colour, 12px base radius. */
+  --accent-blue: oklch(0.55 0.17 252);
+  --accent-blue-soft: oklch(0.55 0.17 252 / 0.1);
+  --accent-orange: oklch(0.75 0.15 58);
+  --accent-orange-soft: oklch(0.75 0.15 58 / 0.16);
+  --inset: oklch(0.976 0.003 85);
+  --line: oklch(0 0 0 / 0.08);
+  --radius: 0.5rem;
+}
+
+html[data-theme="efchat"][data-mode="dark"] {
+  --background: oklch(0.147 0.004 49.25);
+  --foreground: oklch(0.985 0.001 106.423);
+  --card: oklch(0.216 0.006 56.043);
+  --card-foreground: oklch(0.985 0.001 106.423);
+  --popover: oklch(0.216 0.006 56.043);
+  --popover-foreground: oklch(0.985 0.001 106.423);
+  --primary: oklch(0.923 0.003 48.717);
+  --primary-foreground: oklch(0.216 0.006 56.043);
+  --secondary: oklch(0.268 0.007 34.298);
+  --secondary-foreground: oklch(0.985 0.001 106.423);
+  --muted: oklch(0.268 0.007 34.298);
+  --muted-foreground: oklch(0.709 0.01 56.259);
+  --accent: oklch(0.268 0.007 34.298);
+  --accent-foreground: oklch(0.985 0.001 106.423);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.553 0.013 58.071);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.623 0.214 259.815);
+  --chart-3: oklch(0.546 0.245 262.881);
+  --chart-4: oklch(0.488 0.243 264.376);
+  --chart-5: oklch(0.424 0.199 265.638);
+  --sidebar: oklch(0.216 0.006 56.043);
+  --sidebar-foreground: oklch(0.985 0.001 106.423);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
+  --sidebar-accent: oklch(0.268 0.007 34.298);
+  --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.553 0.013 58.071);
+  --primary-hover: color-mix(in oklch, var(--primary) 88%, black);
+  --primary-soft: oklch(1 0 0 / 0.08);
+  --primary-soft-2: oklch(1 0 0 / 0.14);
+  --brand: #ef4444;
+  --brand-soft: rgb(239 68 68 / 0.14);
+  --card-2: var(--muted);
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --accent-blue: oklch(0.68 0.15 252);
+  --accent-blue-soft: oklch(0.68 0.15 252 / 0.16);
+  --accent-orange: oklch(0.78 0.13 58);
+  --accent-orange-soft: oklch(0.78 0.13 58 / 0.18);
+  --inset: oklch(0.24 0.006 56);
+  --line: oklch(1 0 0 / 0.08);
+  --radius: 0.5rem;
+}
+
+
+

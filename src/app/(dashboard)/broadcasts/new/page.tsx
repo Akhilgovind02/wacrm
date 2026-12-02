@@ -9,17 +9,15 @@ import { MessageTemplate } from '@/types';
 import { Step1ChooseTemplate } from '@/components/broadcasts/step1-choose-template';
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
 import { Step3Personalize } from '@/components/broadcasts/step3-personalize';
+import { TemplatePhonePreview } from '@/components/broadcasts/template-phone-preview';
 import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
-import { Check } from 'lucide-react';
+import { CheckIcon, CircleIcon, ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import { PageHeader, Panel } from '@/components/ef';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
-const steps = [
-  { label: 'template', key: 'template' },
-  { label: 'audience', key: 'audience' },
-  { label: 'personalize', key: 'personalize' },
-  { label: 'send', key: 'send' },
-] as const;
 
 export default function NewBroadcastPage() {
   const router = useRouter();
@@ -27,7 +25,6 @@ export default function NewBroadcastPage() {
   const { accountId } = useAuth();
   const { createAndSendBroadcast, isProcessing, progress } = useBroadcastSending();
 
-  const [currentStep, setCurrentStep] = useState(0);
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
   const [audience, setAudience] = useState<{
     type: 'all' | 'tags' | 'custom_field' | 'csv';
@@ -45,6 +42,7 @@ export default function NewBroadcastPage() {
   >({});
   const [headerMediaUrl, setHeaderMediaUrl] = useState('');
   const [name, setName] = useState('');
+  const [step, setStep] = useState(0);
 
   async function handleSend() {
     if (!template) return;
@@ -131,106 +129,142 @@ export default function NewBroadcastPage() {
     router.push('/broadcasts');
   }
 
+  const steps = [
+    { key: 'template', done: !!template },
+    { key: 'audience', done: !!template && step > 1 },
+    { key: 'personalize', done: !!template && step > 2 },
+    { key: 'send', done: false },
+  ] as const;
+  const checks = [
+    { label: t('checkTemplate'), ok: !!template },
+    { label: t('checkAudience', { type: t(`audienceType.${audience.type}`) }), ok: true },
+    { label: t('checkName'), ok: !!name.trim() },
+  ];
+  const canNext = step === 0 ? !!template : true;
+  const cur = steps[step];
+
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('subtitle')}
-        </p>
-      </div>
+    <div className="mx-auto max-w-[1400px] space-y-6">
+      <PageHeader
+        back={
+          <Button variant="outline" size="icon" onClick={() => router.push('/broadcasts')} aria-label={t('back')}>
+            <ArrowLeftIcon />
+          </Button>
+        }
+        title={t('title')}
+        context={t('subtitleOnePage')}
+        actions={
+          <Button variant="outline" onClick={handleSaveDraft} disabled={!template || !name.trim() || isProcessing}>
+            {t('saveDraftTop')}
+          </Button>
+        }
+      />
 
-      {/* Step Indicator */}
-      <div className="flex items-center justify-between">
-        {steps.map((step, index) => {
-          const isActive = index === currentStep;
-          const isCompleted = index < currentStep;
+      {/* Step composer: rail | one step | preview */}
+      <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_360px]">
+        <nav aria-label={t('stepsLabel')}>
+          <ol className="space-y-1">
+            {steps.map((st, i) => {
+              const locked = i > 0 && !template;
+              const on = i === step;
+              return (
+                <li key={st.key}>
+                  <button
+                    type="button"
+                    disabled={locked}
+                    onClick={() => setStep(i)}
+                    aria-current={on ? 'step' : undefined}
+                    className={cn(
+                      'flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors disabled:opacity-50',
+                      on ? 'bg-card ring-1 ring-line shadow-sm' : 'hover:bg-card/60',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium',
+                        st.done ? 'bg-status-good text-white' : on ? 'bg-foreground text-background' : 'bg-card ring-1 ring-line text-muted-foreground',
+                      )}
+                    >
+                      {st.done ? <CheckIcon className="size-3.5" /> : i + 1}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-medium">{t(`steps.${st.key}`)}</span>
+                      <span className="block text-sm text-muted-foreground">{t(`sectionHint.${st.key}`)}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
 
-          return (
-            <div key={step.key} className="flex flex-1 items-center">
-              <div className="flex items-center gap-2">
-                <div
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-all ${
-                    isCompleted
-                      ? 'bg-primary text-primary-foreground'
-                      : isActive
-                        ? 'border-2 border-primary bg-primary/10 text-primary'
-                        : 'border border-border bg-muted text-muted-foreground'
-                  }`}
-                >
-                  {isCompleted ? <Check className="h-4 w-4" /> : index + 1}
-                </div>
-                <span
-                  className={`hidden text-sm font-medium sm:block ${
-                    isActive ? 'text-foreground' : isCompleted ? 'text-primary' : 'text-muted-foreground'
-                  }`}
-                >
-                  {t(`steps.${step.label}`)}
-                </span>
+        <div style={{ opacity: isProcessing ? 0.6 : 1, pointerEvents: isProcessing ? 'none' : 'auto' }} className="min-w-0">
+          <Panel
+            title={
+              <span className="flex items-center gap-2">
+                <span className="text-muted-foreground tabular-nums">{t('stepOf', { n: step + 1, total: steps.length })}</span>
+                {t(`steps.${cur.key}`)}
+              </span>
+            }
+          >
+            {cur.key === 'template' ? (
+              <Step1ChooseTemplate embedded selectedTemplate={template} onSelect={setTemplate} onNext={() => {}} onBack={() => {}} />
+            ) : cur.key === 'audience' ? (
+              <Step2SelectAudience embedded audience={audience} onUpdate={setAudience} onNext={() => {}} onBack={() => {}} />
+            ) : cur.key === 'personalize' && template ? (
+              <Step3Personalize
+                embedded
+                template={template}
+                variables={variables}
+                onUpdate={setVariables}
+                headerMediaUrl={headerMediaUrl}
+                onHeaderMediaUrlChange={setHeaderMediaUrl}
+                onNext={() => {}}
+                onBack={() => {}}
+              />
+            ) : template ? (
+              <Step4ScheduleSend
+                embedded
+                name={name}
+                onNameChange={setName}
+                template={template}
+                audience={audience}
+                onSend={handleSend}
+                onSaveDraft={handleSaveDraft}
+                onBack={() => {}}
+                isProcessing={isProcessing}
+                progress={progress}
+              />
+            ) : null}
+            {step < steps.length - 1 && (
+              <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
+                <Button variant="outline" onClick={() => (step === 0 ? router.push('/broadcasts') : setStep(step - 1))}>
+                  {step === 0 ? t('cancel') : t('prev')}
+                </Button>
+                <Button onClick={() => setStep(step + 1)} disabled={!canNext}>
+                  {t('continueTo', { step: t(`steps.${steps[step + 1].key}`) })}
+                  <ArrowRightIcon />
+                </Button>
               </div>
-              {index < steps.length - 1 && (
-                <div
-                  className={`mx-3 h-px flex-1 ${
-                    index < currentStep ? 'bg-primary' : 'bg-muted'
-                  }`}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Step Content */}
-      <div className="relative min-h-[400px]">
-        <div
-          className="transition-all duration-300 ease-in-out"
-          style={{
-            opacity: isProcessing ? 0.6 : 1,
-            pointerEvents: isProcessing ? 'none' : 'auto',
-          }}
-        >
-          {currentStep === 0 && (
-            <Step1ChooseTemplate
-              selectedTemplate={template}
-              onSelect={setTemplate}
-              onNext={() => setCurrentStep(1)}
-              onBack={() => router.push('/broadcasts')}
-            />
-          )}
-          {currentStep === 1 && (
-            <Step2SelectAudience
-              audience={audience}
-              onUpdate={setAudience}
-              onNext={() => setCurrentStep(2)}
-              onBack={() => setCurrentStep(0)}
-            />
-          )}
-          {currentStep === 2 && template && (
-            <Step3Personalize
-              template={template}
-              variables={variables}
-              onUpdate={setVariables}
-              headerMediaUrl={headerMediaUrl}
-              onHeaderMediaUrlChange={setHeaderMediaUrl}
-              onNext={() => setCurrentStep(3)}
-              onBack={() => setCurrentStep(1)}
-            />
-          )}
-          {currentStep === 3 && template && (
-            <Step4ScheduleSend
-              name={name}
-              onNameChange={setName}
-              template={template}
-              audience={audience}
-              onSend={handleSend}
-              onSaveDraft={handleSaveDraft}
-              onBack={() => setCurrentStep(2)}
-              isProcessing={isProcessing}
-              progress={progress}
-            />
-          )}
+            )}
+          </Panel>
         </div>
+
+        <aside className="hidden space-y-6 2xl:block">
+          <Panel title={t('readyTitle')}>
+            <ul className="space-y-2.5 text-[15px]">
+              {checks.map((c) => (
+                <li key={c.label} className="flex items-center gap-2.5">
+                  <span className={cn('flex size-5 items-center justify-center rounded-full', c.ok ? 'bg-status-good/12 text-status-good' : 'bg-inset text-muted-foreground ring-1 ring-line')}>
+                    {c.ok ? <CheckIcon className="size-3" /> : <CircleIcon className="size-2" weight="fill" />}
+                  </span>
+                  <span className={c.ok ? 'text-foreground' : 'text-muted-foreground'}>{c.label}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <TemplatePhonePreview template={template} variables={variables} />
+        </aside>
       </div>
     </div>
   );

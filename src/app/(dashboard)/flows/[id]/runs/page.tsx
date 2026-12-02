@@ -2,19 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Loader2,
-  CircleCheck,
-  CircleAlert,
-  Clock,
-  UserPlus,
-  PlayCircle,
-  CircleSlash,
-  PauseCircle,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft, CircleNotchIcon as Loader2, CheckCircleIcon as CircleCheck, WarningCircleIcon as CircleAlert, ClockIcon as Clock, UserPlusIcon as UserPlus, PlayCircleIcon as PlayCircle, ProhibitIcon as CircleSlash, PauseCircleIcon as PauseCircle, CaretDownIcon as ChevronDown, CaretRightIcon as ChevronRight } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { format, formatDistance } from "date-fns";
 
@@ -67,7 +55,7 @@ const STATUS_META: Record<
   { classes: string; icon: typeof Clock }
 > = {
   active: {
-    classes: "border-emerald-600/40 bg-emerald-500/10 text-emerald-300",
+    classes: "border-status-good/30 bg-emerald-500/10 text-status-good",
     icon: PlayCircle,
   },
   completed: {
@@ -75,7 +63,7 @@ const STATUS_META: Record<
     icon: CircleCheck,
   },
   handed_off: {
-    classes: "border-amber-600/40 bg-amber-500/10 text-amber-300",
+    classes: "border-status-warning/30 bg-amber-500/10 text-status-warning",
     icon: UserPlus,
   },
   timed_out: {
@@ -91,7 +79,7 @@ const STATUS_META: Record<
     icon: CircleSlash,
   },
   failed: {
-    classes: "border-red-600/40 bg-red-500/10 text-red-300",
+    classes: "border-status-critical/30 bg-red-500/10 text-status-critical",
     icon: CircleAlert,
   },
 };
@@ -185,7 +173,7 @@ export default function FlowRunsPage() {
         <ArrowLeft className="h-3 w-3" />
         {flow.name}
       </button>
-      <h1 className="text-xl font-semibold text-foreground">{t("title")}</h1>
+      <h1 className="text-[28px] leading-tight font-normal tracking-tight text-foreground">{t("title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {t("description")}
       </p>
@@ -314,15 +302,15 @@ function RunCard({
 }
 
 const EVENT_COLOR: Record<string, string> = {
-  started: "text-emerald-300",
+  started: "text-status-good",
   node_entered: "text-muted-foreground",
   message_sent: "text-sky-300",
   reply_received: "text-primary",
-  fallback_fired: "text-amber-300",
-  handoff: "text-amber-300",
+  fallback_fired: "text-status-warning",
+  handoff: "text-status-warning",
   timeout: "text-muted-foreground",
-  error: "text-red-300",
-  completed: "text-emerald-300",
+  error: "text-status-critical",
+  completed: "text-status-good",
 };
 
 function EventLine({ ev }: { ev: EventRow }) {

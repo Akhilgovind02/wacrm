@@ -7,21 +7,7 @@ import type {
   MessageTemplate,
   TemplateButton,
 } from "@/types";
-import {
-  Clock,
-  Check,
-  CheckCheck,
-  XCircle,
-  MapPin,
-  LayoutTemplate,
-  CornerDownLeft,
-  Sparkles,
-  Reply,
-  ExternalLink,
-  Phone,
-  Copy,
-  type LucideIcon,
-} from "lucide-react";
+import { ClockIcon as Clock, CheckIcon as Check, ChecksIcon as CheckCheck, XCircleIcon as XCircle, MapPinIcon as MapPin, LayoutIcon as LayoutTemplate, ArrowElbowDownLeftIcon as CornerDownLeft, SparkleIcon as Sparkles, ArrowBendUpLeftIcon as Reply, ArrowSquareOutIcon as ExternalLink, PhoneIcon as Phone, CopyIcon as Copy, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { format } from "date-fns";
 import { ReplyQuote } from "./reply-quote";
 import { MessageReactions } from "./message-reactions";
@@ -79,7 +65,7 @@ function LocalizedInteractivePreview({
   );
 }
 
-const TEMPLATE_BUTTON_ICONS: Record<TemplateButton["type"], LucideIcon> = {
+const TEMPLATE_BUTTON_ICONS: Record<TemplateButton["type"], PhosphorIcon> = {
   QUICK_REPLY: Reply,
   URL: ExternalLink,
   PHONE_NUMBER: Phone,
@@ -154,7 +140,7 @@ function StatusIcon({
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
-          <XCircle className="h-3 w-3 text-red-400" />
+          <XCircle className="h-3 w-3 text-status-critical" />
         </span>
       );
     default:
@@ -252,7 +238,7 @@ function MessageContent({
             className={cn(
               "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
               isAgent
-                ? "bg-primary-foreground/20 text-primary-foreground"
+                ? "bg-background/15 text-background"
                 : "bg-primary/20 text-primary",
             )}
           >
@@ -277,7 +263,7 @@ function MessageContent({
             <p
               className={cn(
                 "mt-1 break-words text-[11px]",
-                isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+                isAgent ? "text-background/70" : "text-muted-foreground",
               )}
             >
               {view.footer}
@@ -287,7 +273,7 @@ function MessageContent({
             <div
               className={cn(
                 "mt-2 flex flex-col border-t",
-                isAgent ? "border-primary-foreground/20" : "border-border",
+                isAgent ? "border-background/25" : "border-border",
               )}
             >
               {view.buttons.map((button, i) => {
@@ -298,7 +284,7 @@ function MessageContent({
                     className={cn(
                       "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
                       isAgent
-                        ? "border-primary-foreground/20 text-primary-foreground"
+                        ? "border-background/25 text-background"
                         : "border-border text-primary",
                     )}
                   >
@@ -399,8 +385,8 @@ export function MessageBubble({
         className={cn(
           "relative rounded-2xl px-3 py-2",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            ? "rounded-br-sm bg-foreground text-background"
+            : "rounded-bl-sm bg-card text-foreground ring-1 ring-line",
         )}
       >
         {reply && (
@@ -429,7 +415,7 @@ export function MessageBubble({
               glance. */}
           {message.ai_generated && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
+              className="inline-flex items-center gap-0.5 rounded-full bg-background/15 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-background"
               title={t("aiBadgeTitle")}
             >
               <Sparkles className="h-2.5 w-2.5" />
@@ -443,7 +429,7 @@ export function MessageBubble({
               // timestamp must read against that (not the neutral
               // foreground) — otherwise it goes low-contrast in light
               // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              isAgent ? "text-background/70" : "text-muted-foreground",
             )}
           >
             {time}

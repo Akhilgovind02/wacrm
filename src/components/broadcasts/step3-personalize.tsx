@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, ArrowRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
+import { ArrowLeftIcon as ArrowLeft, ArrowRightIcon as ArrowRight, EyeIcon as Eye, ImageIcon, CircleNotchIcon as Loader2 } from "@phosphor-icons/react";
 import { useTranslations } from 'next-intl';
 import { extractTemplateVariables } from '@/lib/whatsapp/template-validators';
 
@@ -24,6 +24,8 @@ interface VariableMapping {
 }
 
 interface Step3Props {
+  /** One-page composer: hide this step's own title and Back/Next footer. */
+  embedded?: boolean;
   template: MessageTemplate;
   variables: Record<string, VariableMapping>;
   onUpdate: (variables: Record<string, VariableMapping>) => void;
@@ -68,7 +70,7 @@ const SAMPLE_CONTACT: Contact = {
   updated_at: new Date().toISOString(),
 };
 
-export function Step3Personalize({
+export function Step3Personalize({ embedded,
   template,
   variables,
   onUpdate,
@@ -243,7 +245,7 @@ export function Step3Personalize({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('personalize.title')}</h2>
+        {!embedded && <h2 className="text-lg font-semibold text-foreground">{t('personalize.title')}</h2>}
         <p className="mt-1 text-sm text-muted-foreground">
           {t('personalize.subtitle')}
         </p>
@@ -282,7 +284,7 @@ export function Step3Personalize({
               />
             )}
           {headerMediaError && (
-            <p className="mt-1.5 text-xs text-amber-300">
+            <p className="mt-1.5 text-xs text-status-warning">
               {headerMediaError === 'missing'
                 ? t('personalize.mediaUrlRequired')
                 : t('personalize.mediaUrlInvalid')}
@@ -428,7 +430,7 @@ export function Step3Personalize({
       </div>
 
       {unmappedKeys.length > 0 && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-status-warning">
           {t.rich('personalize.unmappedWarning', {
             keys: unmappedKeys.join(', '),
             mono: (chunks) => <span className="font-mono font-semibold">{chunks}</span>,
@@ -436,6 +438,7 @@ export function Step3Personalize({
         </div>
       )}
 
+      {!embedded && (
       <div className="flex items-center justify-between border-t border-border pt-4">
         <Button
           variant="outline"
@@ -454,6 +457,7 @@ export function Step3Personalize({
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
+      )}
     </div>
   );
 }

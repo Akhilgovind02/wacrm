@@ -1,23 +1,14 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import { SelectMenu } from "@/components/page/select-menu"
 import { createClient } from '@/lib/supabase/client';
 import { countAudience } from '@/lib/broadcast-audience';
 import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import {
-  Users,
-  Tags,
-  Filter,
-  Upload,
-  FileText,
-  Loader2,
-  ArrowRight,
-  ArrowLeft,
-  X,
-} from 'lucide-react';
+import { UsersIcon as Users, TagIcon as Tags, FunnelIcon as Filter, UploadIcon as Upload, FileTextIcon as FileText, CircleNotchIcon as Loader2, ArrowRightIcon as ArrowRight, ArrowLeftIcon as ArrowLeft, XIcon as X } from "@phosphor-icons/react";
 import { useTranslations } from 'next-intl';
 
 type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
@@ -38,13 +29,15 @@ interface AudienceConfig {
 }
 
 interface Step2Props {
+  /** One-page composer: hide this step's own title and Back/Next footer. */
+  embedded?: boolean;
   audience: AudienceConfig;
   onUpdate: (audience: AudienceConfig) => void;
   onNext: () => void;
   onBack: () => void;
 }
 
-export function Step2SelectAudience({
+export function Step2SelectAudience({ embedded,
   audience,
   onUpdate,
   onNext,
@@ -243,7 +236,7 @@ export function Step2SelectAudience({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('selectAudience.title')}</h2>
+        {!embedded && <h2 className="text-lg font-semibold text-foreground">{t('selectAudience.title')}</h2>}
         <p className="mt-1 text-sm text-muted-foreground">
           {t('selectAudience.subtitle')}
         </p>
@@ -344,7 +337,7 @@ export function Step2SelectAudience({
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)]">
-              <select
+              <SelectMenu
                 value={audience.customField?.fieldId ?? ''}
                 onChange={(e) => updateCustomField({ fieldId: e.target.value })}
                 className="h-9 rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -355,8 +348,8 @@ export function Step2SelectAudience({
                     {f.field_name}
                   </option>
                 ))}
-              </select>
-              <select
+              </SelectMenu>
+              <SelectMenu
                 value={audience.customField?.operator ?? 'is'}
                 onChange={(e) =>
                   updateCustomField({
@@ -370,7 +363,7 @@ export function Step2SelectAudience({
                     {op.label}
                   </option>
                 ))}
-              </select>
+              </SelectMenu>
               <input
                 type="text"
                 value={audience.customField?.value ?? ''}
@@ -429,7 +422,7 @@ export function Step2SelectAudience({
       {/* Exclude list — applies regardless of audience type */}
       <div className="rounded-xl border border-border bg-card/50 p-4">
         <div className="mb-3 flex items-center gap-2">
-          <X className="h-4 w-4 text-red-400" />
+          <X className="h-4 w-4 text-status-critical" />
           <p className="text-sm font-medium text-foreground">
             {t('selectAudience.excludeTags')}
           </p>
@@ -446,7 +439,7 @@ export function Step2SelectAudience({
                   onClick={() => toggleExcludeTag(tag.id)}
                   className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-all ${
                     isExcluded
-                      ? 'border-red-500/30 bg-red-500/10 text-red-300'
+                      ? 'border-red-500/30 bg-red-500/10 text-status-critical'
                       : 'border-border bg-muted text-muted-foreground hover:border-border'
                   }`}
                 >
@@ -485,6 +478,7 @@ export function Step2SelectAudience({
         )}
       </div>
 
+      {!embedded && (
       <div className="flex items-center justify-between border-t border-border pt-4">
         <Button
           variant="outline"
@@ -503,6 +497,7 @@ export function Step2SelectAudience({
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
+      )}
     </div>
   );
 }

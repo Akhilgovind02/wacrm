@@ -19,14 +19,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  CircleAlert,
-  Plus,
-  Trash2,
-  ChevronDown,
-  ChevronUp,
-  CornerDownRight,
-} from 'lucide-react';
+import { WarningCircleIcon as CircleAlert, PlusIcon as Plus, TrashIcon as Trash2, CaretDownIcon as ChevronDown, CaretUpIcon as ChevronUp, ArrowElbowDownRightIcon as CornerDownRight } from "@phosphor-icons/react";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -458,7 +451,7 @@ function NodeCard({
           )}
         </div>
         {hasError && (
-          <CircleAlert className="h-3.5 w-3.5 shrink-0 text-red-400" />
+          <CircleAlert className="h-3.5 w-3.5 shrink-0 text-status-critical" />
         )}
         {expanded ? (
           <ChevronUp className="text-muted-foreground h-4 w-4" />
@@ -487,7 +480,7 @@ function NodeCard({
               variant="ghost"
               size="sm"
               onClick={onRemove}
-              className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+              className="text-status-critical hover:bg-destructive/10 hover:text-status-critical"
             >
               <Trash2 className="h-3.5 w-3.5" />
               {t('removeNode')}

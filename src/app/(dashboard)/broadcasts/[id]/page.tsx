@@ -4,7 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAllPages } from '@/lib/supabase/paged-query';
-import { Broadcast, BroadcastRecipient, RecipientStatus } from '@/types';
+import { Broadcast, BroadcastRecipient, RecipientStatus, MessageTemplate } from '@/types';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SelectCells, SelectHead, useRowSelection } from '@/components/page/table-bits';
+import { BlockBar, Callout, Chip, HeadLabel, KeyValues, PageHeader, Panel, SearchPill, Segmented, SHEET, StatRow, StepTiles, type Tone } from '@/components/ef';
+import { humanizeTemplateName, templateLanguageLabel } from '@/lib/templates/display';
+import { TemplatePhonePreview } from '@/components/broadcasts/template-phone-preview';
+import { fallbackTint } from '@/lib/avatar-tint';
+import { DotsThreeIcon, WarningIcon, InfoIcon, ChatCircleTextIcon, PaperPlaneTiltIcon, UsersIcon, UserIcon, EyeIcon, CircleHalfIcon, GlobeIcon, CalendarBlankIcon, ClockIcon } from '@phosphor-icons/react';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -20,102 +28,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  ArrowLeft,
-  Loader2,
-  Users,
-  Send,
-  CheckCheck,
-  Eye,
-  AlertCircle,
-  MessageCircle,
-  Filter,
-  Download,
-  ChevronDown,
-  Trash2,
-  PlayCircle,
-  RotateCcw,
-} from 'lucide-react';
+import { ArrowLeftIcon as ArrowLeft, CircleNotchIcon as Loader2, DownloadIcon as Download, TrashIcon as Trash2, PlayCircleIcon as PlayCircle } from "@phosphor-icons/react";
 import { toast } from 'sonner';
 import {
   getBroadcastStatus,
   getRecipientStatus,
 } from '@/lib/broadcast-status';
 import { isBroadcastDeliveryInFlight } from '@/lib/whatsapp/broadcast-delivery-lease';
-import { useTranslations } from 'next-intl';
-
-interface StatCardProps {
-  label: string;
-  value: number;
-  total: number;
-  icon: React.ReactNode;
-  color: string;
-}
-
-function StatCard({ label, value, total, icon, color }: StatCardProps) {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${color}`}>
-          {icon}
-        </div>
-        <span className="text-xs text-muted-foreground">{pct}%</span>
-      </div>
-      <p className="mt-3 text-2xl font-bold text-foreground">{value.toLocaleString()}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
-interface FunnelStep {
-  label: string;
-  value: number;
-  color: string;
-}
-
-/**
- * Pure-CSS funnel chart: decreasing-width rounded bars.
- * Width is relative to the largest step (typically Sent) so we
- * always render a full bar at the top and proportional tails.
- */
-function FunnelChart({ steps }: { steps: FunnelStep[] }) {
-  const t = useTranslations('Broadcasts.detail');
-  const max = Math.max(...steps.map((s) => s.value), 1);
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <h3 className="mb-4 text-sm font-medium text-foreground">{t('funnel')}</h3>
-      <div className="space-y-2">
-        {steps.map((step) => {
-          const pctOfMax = Math.max(5, Math.round((step.value / max) * 100));
-          const pctOfSent =
-            steps[0].value > 0
-              ? Math.round((step.value / steps[0].value) * 100)
-              : 0;
-          return (
-            <div key={step.label} className="flex items-center gap-3">
-              <span className="w-20 shrink-0 text-xs text-muted-foreground">
-                {step.label}
-              </span>
-              <div className="relative h-7 flex-1 rounded-full bg-muted">
-                <div
-                  className={`h-7 rounded-full ${step.color} transition-[width] duration-500`}
-                  style={{ width: `${pctOfMax}%` }}
-                />
-                <span className="absolute inset-0 flex items-center px-3 text-xs font-medium text-foreground">
-                  {step.value.toLocaleString()}
-                  <span className="ml-2 text-muted-foreground/80">
-                    ({pctOfSent}%)
-                  </span>
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+import { useLocale, useTranslations } from 'next-intl';
+import { percentOf } from '@/lib/broadcast-summary';
 
 const RECIPIENT_STATUSES: readonly RecipientStatus[] = [
   'pending',
@@ -152,6 +73,7 @@ export default function BroadcastDetailPage() {
   const router = useRouter();
   const t = useTranslations('Broadcasts.detail');
   const tStatus = useTranslations('Broadcasts.status');
+  const locale = useLocale();
   const broadcastId = params.id as string;
 
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
@@ -162,6 +84,8 @@ export default function BroadcastDetailPage() {
     'all',
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [search, setSearch] = useState('');
+  const [template, setTemplate] = useState<MessageTemplate | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deliveryInFlight, setDeliveryInFlight] = useState(false);
   const [resumingScope, setResumingScope] = useState<
@@ -180,6 +104,13 @@ export default function BroadcastDetailPage() {
 
       if (bcError) throw bcError;
       setBroadcast(bc);
+      const { data: tpl } = await supabase
+        .from('message_templates')
+        .select('*')
+        .eq('name', bc.template_name)
+        .eq('language', bc.template_language)
+        .maybeSingle();
+      setTemplate((tpl as MessageTemplate | null) ?? null);
       setDeliveryInFlight(await isBroadcastDeliveryInFlight(supabase, broadcastId));
 
       const recs = await fetchAllPages<BroadcastRecipient>((from, to) =>
@@ -210,6 +141,8 @@ export default function BroadcastDetailPage() {
         : recipients.filter((r) => r.status === statusFilter),
     [recipients, statusFilter],
   );
+
+  const sel = useRowSelection(filteredRecipients.map((r) => r.id));
 
   function handleExport() {
     if (!broadcast) return;
@@ -316,7 +249,7 @@ export default function BroadcastDetailPage() {
   if (error || !broadcast) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2">
-        <p className="text-sm text-red-400">{error ?? t('notFound')}</p>
+        <p className="text-sm text-status-critical">{error ?? t('notFound')}</p>
         <Button variant="outline" onClick={() => router.push('/broadcasts')}>
           {t('backToBroadcasts')}
         </Button>
@@ -333,315 +266,240 @@ export default function BroadcastDetailPage() {
   // than leaving a permanently pulsing "sending" badge.
   const isStalled = broadcast.status === 'sending' && pendingCount > 0;
 
-  const funnelSteps: FunnelStep[] = [
-    { label: t('stats.sent'), value: broadcast.sent_count, color: 'bg-primary' },
-    { label: t('stats.delivered'), value: broadcast.delivered_count, color: 'bg-teal-500' },
-    { label: t('stats.read'), value: broadcast.read_count, color: 'bg-blue-500' },
-    { label: t('stats.replied'), value: broadcast.replied_count, color: 'bg-indigo-500' },
+
+  const counts = recipients.reduce<Partial<Record<RecipientStatus, number>>>((m, r) => {
+    m[r.status] = (m[r.status] ?? 0) + 1;
+    return m;
+  }, {});
+  const q = search.trim().toLowerCase();
+  const shown = q
+    ? filteredRecipients.filter((r) =>
+        [r.contact?.name, r.contact?.phone].some((v) => v?.toLowerCase().includes(q)),
+      )
+    : filteredRecipients;
+
+  const steps = [
+    { title: tStatus('sent'), value: broadcast.sent_count, base: broadcast.total_recipients, baseLabel: t('ofRecipients') },
+    { title: tStatus('delivered'), value: broadcast.delivered_count, base: broadcast.sent_count, baseLabel: t('ofSent') },
+    { title: tStatus('read'), value: broadcast.read_count, base: broadcast.delivered_count, baseLabel: t('ofDelivered') },
+    { title: tStatus('replied'), value: broadcast.replied_count, base: broadcast.read_count, baseLabel: t('ofRead') },
   ];
+  const current = steps.findIndex((st) => st.base === 0 || st.value < st.base);
+  const live = broadcast.status === 'sending' || broadcast.status === 'scheduled';
+  const sentAt = new Date(broadcast.scheduled_at ?? broadcast.created_at);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => router.push('/broadcasts')}
-            className="border-border"
-          >
-            <ArrowLeft className="h-4 w-4" />
+    <div className="mx-auto max-w-[1400px] space-y-8">
+      <PageHeader
+        back={
+          <Button variant="outline" size="icon" onClick={() => router.push('/broadcasts')} aria-label={t('backToBroadcasts')}>
+            <ArrowLeft />
           </Button>
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-foreground">{broadcast.name}</h1>
-              <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${status.classes}`}
-              >
-                {tStatus(status.label)}
-              </span>
-            </div>
-            <div className="mt-1 flex items-center gap-3 text-sm text-muted-foreground">
-              <span>{t('template', { name: broadcast.template_name })}</span>
-              <span>-</span>
-              <span>
-                {t('createdAt', { date: new Date(broadcast.created_at).toLocaleDateString() })}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Delete — inline-confirm pattern matches the pipeline-settings
-            "Delete Pipeline" flow. Mid-send broadcasts can't be deleted
-            because orphaning in-flight Meta messages would leave the
-            funnel inconsistent. */}
-        {confirmDelete ? (
-          <div className="flex items-center gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-sm">
-            <span className="text-red-300">{t('deletePrompt')}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setConfirmDelete(false)}
-              disabled={deleting}
-              className="h-7 border-border bg-transparent text-muted-foreground hover:bg-muted"
-            >
-              {t('cancel')}
-            </Button>
-            <Button
-              size="sm"
-              onClick={handleDelete}
-              disabled={deleting}
-              className="h-7 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
-            >
-              {deleting ? t('deleting') : t('confirm')}
-            </Button>
-          </div>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={broadcast.status === 'sending'}
-            onClick={() => setConfirmDelete(true)}
-            title={
-              broadcast.status === 'sending'
-                ? t('cannotDeleteSending')
-                : t('deleteHover')
-            }
-            className="border-red-500/30 bg-transparent text-red-400 hover:bg-red-500/10 disabled:opacity-40"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            {t('delete')}
-          </Button>
-        )}
-      </div>
-
-      {/* Resume / retry (issue #472). Only rendered when there is
-          actually something outstanding. */}
-      {!deliveryInFlight && (pendingCount > 0 || retryableCount > 0) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-          <div className="text-sm">
-            <p className="font-medium text-foreground">
-              {isStalled ? t('resumeStalledTitle') : t('resumeTitle')}
-            </p>
-            <p className="mt-0.5 text-muted-foreground">
-              {isStalled
-                ? t('resumeStalledHint', { count: pendingCount })
-                : t('resumeHint', { count: retryableCount })}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {pendingCount > 0 && (
-              <Button
-                size="sm"
-                onClick={() => handleResume('pending')}
-                disabled={resumingScope !== null}
-              >
-                {resumingScope === 'pending' ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <PlayCircle className="h-3.5 w-3.5" />
-                )}
-                {t('resumePending', { count: pendingCount })}
-              </Button>
-            )}
-            {retryableCount > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleResume('failed')}
-                disabled={resumingScope !== null}
-                className="border-border text-muted-foreground hover:bg-muted"
-              >
-                {resumingScope === 'failed' ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <RotateCcw className="h-3.5 w-3.5" />
-                )}
-                {t('retryFailed', { count: retryableCount })}
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Stats — 6 cards: Total / Sent / Delivered / Read / Replied / Failed */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <StatCard
-          label={t('stats.totalRecipients')}
-          value={broadcast.total_recipients}
-          total={broadcast.total_recipients}
-          icon={<Users className="h-4 w-4" />}
-          color="bg-muted text-muted-foreground"
-        />
-        <StatCard
-          label={t('stats.sent')}
-          value={broadcast.sent_count}
-          total={broadcast.total_recipients}
-          icon={<Send className="h-4 w-4" />}
-          color="bg-primary/10 text-primary"
-        />
-        <StatCard
-          label={t('stats.delivered')}
-          value={broadcast.delivered_count}
-          total={broadcast.total_recipients}
-          icon={<CheckCheck className="h-4 w-4" />}
-          color="bg-teal-500/10 text-teal-400"
-        />
-        <StatCard
-          label={t('stats.read')}
-          value={broadcast.read_count}
-          total={broadcast.total_recipients}
-          icon={<Eye className="h-4 w-4" />}
-          color="bg-blue-500/10 text-blue-400"
-        />
-        <StatCard
-          label={t('stats.replied')}
-          value={broadcast.replied_count}
-          total={broadcast.total_recipients}
-          icon={<MessageCircle className="h-4 w-4" />}
-          color="bg-indigo-500/10 text-indigo-400"
-        />
-        <StatCard
-          label={t('stats.failed')}
-          value={broadcast.failed_count}
-          total={broadcast.total_recipients}
-          icon={<AlertCircle className="h-4 w-4" />}
-          color="bg-red-500/10 text-red-400"
-        />
-      </div>
-
-      <FunnelChart steps={funnelSteps} />
-
-      {/* Recipients Table */}
-      <div className="rounded-xl border border-border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-medium text-foreground">
-            {statusFilter !== 'all'
-              ? t('recipientsHeader', { filtered: filteredRecipients.length, total: recipients.length })
-              : t('recipientsHeaderAll', { total: recipients.length })}
-          </h2>
-          <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="border-border text-muted-foreground hover:bg-muted"
-                  />
-                }
-              >
-                <Filter className="h-3.5 w-3.5" />
-                {statusFilter === 'all'
-                  ? t('allStatuses')
-                  : tStatus(getRecipientStatus(statusFilter).label)}
-                <ChevronDown className="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="border-border bg-popover">
-                <DropdownMenuItem
-                  onClick={() => setStatusFilter('all')}
-                  className={
-                    statusFilter === 'all' ? 'text-primary' : 'text-popover-foreground'
-                  }
-                >
-                  {t('allStatuses')}
-                </DropdownMenuItem>
-                {RECIPIENT_STATUSES.map((s) => (
-                  <DropdownMenuItem
-                    key={s}
-                    onClick={() => setStatusFilter(s)}
-                    className={
-                      statusFilter === s
-                        ? 'text-primary'
-                        : 'text-popover-foreground'
-                    }
-                  >
-                    {tStatus(getRecipientStatus(s).label)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExport}
-              disabled={recipients.length === 0}
-              className="border-border text-muted-foreground hover:bg-muted"
-            >
-              <Download className="h-3.5 w-3.5" />
+        }
+        title={broadcast.name}
+        chips={<Chip tone={REPORT_TONE[broadcast.status] ?? 'neutral'} dot>{tStatus(status.label)}</Chip>}
+        context={`${humanizeTemplateName(broadcast.template_name)} · ${sentAt.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`}
+        actions={
+          <>
+            <Button variant="outline" onClick={handleExport} disabled={recipients.length === 0}>
+              <Download />
               {t('exportCsv')}
             </Button>
-          </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label={t('moreActions')} />}>
+                <DotsThreeIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem variant="destructive" disabled={broadcast.status === 'sending'} onClick={() => setConfirmDelete(true)}>
+                  <Trash2 />
+                  {t('delete')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        }
+      />
+
+      <StatRow
+        items={[
+          { label: tStatus('sent'), value: broadcast.sent_count.toLocaleString(), pill: t('heroOf', { total: broadcast.total_recipients.toLocaleString() }) },
+          { label: tStatus('delivered'), value: `${percentOf(broadcast.delivered_count, broadcast.total_recipients)}%`, pill: broadcast.delivered_count.toLocaleString() },
+          { label: tStatus('read'), value: `${percentOf(broadcast.read_count, broadcast.delivered_count)}%`, pill: broadcast.read_count.toLocaleString() },
+          { label: tStatus('replied'), value: `${percentOf(broadcast.replied_count, broadcast.read_count)}%`, pill: broadcast.replied_count.toLocaleString(), pillTone: broadcast.replied_count > 0 ? 'good' : 'neutral' },
+        ]}
+      />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+        {/* Main */}
+        <div className="min-w-0 space-y-6">
+          <Panel icon={PaperPlaneTiltIcon} title={t('deliveryTitle')}>
+            <p className="text-sm text-muted-foreground">{t('heroLabel')}</p>
+            <p className="mt-1 flex items-baseline gap-2">
+              <span className="text-5xl leading-none font-light tracking-tight tabular-nums">{broadcast.delivered_count.toLocaleString()}</span>
+              <span className="text-xl text-muted-foreground">{t('heroOf', { total: broadcast.total_recipients.toLocaleString() })}</span>
+            </p>
+            <div className="mt-4">
+              <BlockBar value={broadcast.delivered_count} of={broadcast.total_recipients} bad={broadcast.failed_count} label={t('heroLabel')} />
+            </div>
+            <div className="mt-6">
+              <StepTiles
+                steps={steps.map((st, i) => {
+                  const state = current === -1 || i < current ? 'done' : i === current ? 'active' : 'next';
+                  return {
+                    title: st.title,
+                    state,
+                    // A finished campaign never shows "In progress": the stuck step says Stopped.
+                    stateLabel: state === 'active' && !live ? t('step_stopped') : t(`step_${state}`),
+                    value: st.value.toLocaleString(),
+                    note: t('stepShare', { percent: percentOf(st.value, st.base), base: st.baseLabel }),
+                  };
+                })}
+              />
+            </div>
+          </Panel>
+
+          <Panel
+            icon={UsersIcon}
+            title={t('recipientsTitle')}
+            count={recipients.length}
+            action={<SearchPill value={search} onChange={setSearch} placeholder={t('searchRecipients')} className="w-56" />}
+            flush
+          >
+            <div className="border-b border-line px-5 py-3">
+              <Segmented
+                value={statusFilter}
+                onChange={setStatusFilter}
+                label={t('recipientsTitle')}
+                items={[
+                  { value: 'all' as const, label: t('allStatuses'), count: recipients.length },
+                  ...RECIPIENT_STATUSES.filter((st) => counts[st]).map((st) => ({
+                    value: st,
+                    label: tStatus(getRecipientStatus(st).label),
+                    count: counts[st],
+                  })),
+                ]}
+              />
+            </div>
+            {shown.length === 0 ? (
+              <p className="px-5 py-12 text-center text-sm text-muted-foreground">
+                {recipients.length === 0 ? t('noRecipients') : t('noRecipientsFilter')}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <Table className={SHEET.table}>
+                  <TableHeader>
+                    <TableRow className={SHEET.headRow}>
+                      <SelectHead sel={sel} />
+                      <TableHead><HeadLabel icon={UserIcon}>{t('table.contact')}</HeadLabel></TableHead>
+                      <TableHead><HeadLabel icon={CircleHalfIcon}>{t('table.status')}</HeadLabel></TableHead>
+                      <TableHead className="hidden md:table-cell"><HeadLabel icon={PaperPlaneTiltIcon}>{t('table.sent')}</HeadLabel></TableHead>
+                      <TableHead className="hidden lg:table-cell"><HeadLabel icon={EyeIcon}>{t('table.read')}</HeadLabel></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {shown.map((r, i) => {
+                      const rs = getRecipientStatus(r.status);
+                      const name = r.contact?.name ?? t('unknownContact');
+                      return (
+                        <TableRow key={r.id} className={SHEET.row} data-state={sel.selected.has(r.id) ? 'selected' : undefined}>
+                          <SelectCells sel={sel} id={r.id} index={i} label={name} />
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold', fallbackTint(name))}>
+                                {name.charAt(0).toUpperCase()}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="truncate font-medium">{name}</p>
+                                <p className="truncate text-sm text-muted-foreground tabular-nums">{r.contact?.phone ?? '-'}</p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Chip tone={RECIPIENT_TONE[r.status] ?? 'neutral'} dot>{tStatus(rs.label)}</Chip>
+                            {r.error_message && <p className="mt-1 max-w-xs truncate text-xs text-status-critical">{r.error_message}</p>}
+                          </TableCell>
+                          <TableCell className="hidden text-muted-foreground md:table-cell">
+                            {r.sent_at ? new Date(r.sent_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
+                          </TableCell>
+                          <TableCell className="hidden text-muted-foreground lg:table-cell">
+                            {r.read_at ? new Date(r.read_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </Panel>
         </div>
 
-        {filteredRecipients.length === 0 ? (
-          <div className="flex h-32 items-center justify-center">
-            <p className="text-sm text-muted-foreground">
-              {recipients.length === 0
-                ? t('noRecipients')
-                : t('noRecipientsFilter')}
+        {/* Side: problems first, then the message, then facts */}
+        <div className="space-y-6">
+          {!deliveryInFlight && retryableCount > 0 && (
+            <Callout
+              tone="bad"
+              icon={WarningIcon}
+              title={t('failedAlert', { count: retryableCount })}
+              action={{ label: t('retryFailed', { count: retryableCount }), onClick: () => handleResume('failed') }}
+            >
+              {t('failedAlertHint')}
+            </Callout>
+          )}
+          {!deliveryInFlight && pendingCount > 0 && (
+            <Callout
+              tone="warn"
+              icon={PlayCircle}
+              title={isStalled ? t('resumeStalledTitle') : t('resumeTitle')}
+              action={{ label: t('resumePending', { count: pendingCount }), onClick: () => handleResume('pending') }}
+            >
+              {t('resumeStalledHint', { count: pendingCount })}
+            </Callout>
+          )}
+          {resumingScope && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" />
+              {t('working')}
             </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-muted-foreground">{t('table.contact')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('table.phone')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('table.status')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('table.sent')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('table.delivered')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('table.read')}</TableHead>
-                  <TableHead className="text-muted-foreground">{t('table.error')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredRecipients.map((recipient) => {
-                  const rStatus = getRecipientStatus(recipient.status);
-                  return (
-                    <TableRow key={recipient.id} className="border-border">
-                      <TableCell className="font-medium text-foreground">
-                        {recipient.contact?.name ?? t('unknownContact')}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.contact?.phone ?? '-'}
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${rStatus.classes}`}
-                        >
-                          {tStatus(rStatus.label)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.sent_at
-                          ? new Date(recipient.sent_at).toLocaleString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.delivered_at
-                          ? new Date(recipient.delivered_at).toLocaleString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.read_at
-                          ? new Date(recipient.read_at).toLocaleString()
-                          : '-'}
-                      </TableCell>
-                      <TableCell className="max-w-xs truncate text-xs text-red-400">
-                        {recipient.error_message ?? '-'}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+          )}
+          <Panel icon={ChatCircleTextIcon} title={t('messageTitle')}>
+            <TemplatePhonePreview template={template} variables={{}} />
+          </Panel>
+          <Panel icon={InfoIcon} title={t('aboutTitle')}>
+            <KeyValues
+              items={[
+                { icon: ChatCircleTextIcon, label: t('aboutTemplate'), value: humanizeTemplateName(broadcast.template_name) },
+                { icon: GlobeIcon, label: t('aboutLanguage'), value: templateLanguageLabel(broadcast.template_language, locale) },
+                { icon: UsersIcon, label: t('aboutRecipients'), value: broadcast.total_recipients.toLocaleString() },
+                { icon: CalendarBlankIcon, label: t('aboutCreated'), value: new Date(broadcast.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) },
+                ...(broadcast.scheduled_at
+                  ? [{ icon: ClockIcon, label: t('aboutScheduled'), value: new Date(broadcast.scheduled_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }]
+                  : []),
+              ]}
+            />
+          </Panel>
+        </div>
       </div>
+
+      <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('deleteTitle')}</DialogTitle>
+            <DialogDescription>{t('deletePrompt')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>
+              {t('cancel')}
+            </Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={deleting}>
+              {deleting ? t('deleting') : t('confirm')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
+const REPORT_TONE: Partial<Record<Broadcast['status'], Tone>> = { sent: 'good', sending: 'blue', scheduled: 'orange', failed: 'bad', draft: 'neutral' };
+const RECIPIENT_TONE: Partial<Record<RecipientStatus, Tone>> = { pending: 'neutral', sent: 'blue', delivered: 'blue', read: 'good', replied: 'good', failed: 'bad' };

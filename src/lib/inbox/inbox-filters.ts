@@ -1,6 +1,7 @@
 import type { Conversation, ConversationStatus } from "@/types";
 
 export const INBOX_FILTERS = [
+  "mine",
   "all",
   "unread",
   "waiting",
@@ -42,8 +43,13 @@ export function applyInboxFilter(
   conversations: Conversation[],
   filter: InboxFilter,
   now: number,
+  userId?: string | null,
 ): Conversation[] {
   switch (filter) {
+    case "mine":
+      return userId
+        ? conversations.filter((c) => c.status !== "closed" && c.assigned_agent_id === userId)
+        : [];
     case "all":
       return conversations;
     case "unread":
@@ -57,4 +63,47 @@ export function applyInboxFilter(
     default:
       return conversations.filter((c) => c.status === (filter as ConversationStatus));
   }
+}
+
+/** Front/Intercom-style Open vs Closed switch above the list. Pending counts as open. */
+export type InboxScope = "open" | "closed";
+
+export function applyInboxScope(conversations: Conversation[], scope: InboxScope): Conversation[] {
+  return conversations.filter((c) => (c.status === "closed") === (scope === "closed"));
+}
+
+export type InboxSort = "newest" | "oldest" | "waiting";
+
+/** Returns a new array. "waiting" = customers waiting longest first; others sink to the bottom by recency. */
+export function sortConversations(conversations: Conversation[], sort: InboxSort): Conversation[] {
+  const last = (c: Conversation) => c.last_message_at ?? c.updated_at ?? "";
+  const out = [...conversations];
+  if (sort === "newest") return out.sort((a, b) => last(b).localeCompare(last(a)));
+  if (sort === "oldest") return out.sort((a, b) => last(a).localeCompare(last(b)));
+  return out.sort((a, b) => {
+    const wa = isAwaitingReply(a), wb = isAwaitingReply(b);
+    if (wa !== wb) return wa ? -1 : 1;
+    return wa ? byOldestInbound(a, b) : last(b).localeCompare(last(a));
+  });
+}
+
+export interface UrgencyGroups {
+  closing: Conversation[];
+  waiting: Conversation[];
+  rest: Conversation[];
+}
+
+/**
+ * Triage lanes for the open list: free reply window closing soon, then
+ * waiting on us, then everything else. Keeps the incoming order inside
+ * each lane so the chosen sort still applies.
+ */
+export function groupByUrgency(conversations: Conversation[], now: number): UrgencyGroups {
+  const out: UrgencyGroups = { closing: [], waiting: [], rest: [] };
+  for (const c of conversations) {
+    if (isWindowClosing(c, now)) out.closing.push(c);
+    else if (isAwaitingReply(c)) out.waiting.push(c);
+    else out.rest.push(c);
+  }
+  return out;
 }
