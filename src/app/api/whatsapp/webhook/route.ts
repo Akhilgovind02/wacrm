@@ -15,8 +15,10 @@ import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe'
 import { reopenClosedConversation } from '@/lib/conversations/reopen'
 import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
 import {
+  payloadPhoneNumberIds,
   verifyMetaWebhookSignature,
   verifyTokenMatches,
+  verifyWithAccountSecrets,
 } from '@/lib/whatsapp/webhook-signature'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
@@ -250,7 +252,10 @@ export async function POST(request: Request) {
   }
   const signature = request.headers.get('x-hub-signature-256')
 
-  if (!verifyMetaWebhookSignature(rawBody, signature)) {
+  if (
+    !verifyMetaWebhookSignature(rawBody, signature) &&
+    !(await verifyAgainstAccountSecrets(rawBody, signature))
+  ) {
     // 401 (not 200) — we want Meta's delivery dashboard to show failures
     // loudly if a misconfiguration causes signatures to stop matching,
     // rather than silently eating events.
@@ -288,6 +293,32 @@ export async function POST(request: Request) {
   })
 
   return NextResponse.json({ status: 'received' }, { status: 200 })
+}
+
+// Fallback for accounts on their own Meta App: look up the stored app
+// secret for every phone number in the payload. Capped so a junk body
+// cannot fan out into a large query.
+async function verifyAgainstAccountSecrets(
+  rawBody: string,
+  signature: string | null
+): Promise<boolean> {
+  if (!signature?.startsWith('sha256=')) return false
+  const ids = payloadPhoneNumberIds(rawBody)
+  if (ids.length === 0 || ids.length > 10) return false
+  const { data, error } = await supabaseAdmin()
+    .from('whatsapp_config')
+    .select('phone_number_id, app_secret')
+    .in('phone_number_id', ids)
+  if (error || !data || data.length !== ids.length) return false
+  const secrets = new Map<string, string | null>()
+  for (const row of data) {
+    try {
+      secrets.set(row.phone_number_id, row.app_secret ? decrypt(row.app_secret) : null)
+    } catch {
+      secrets.set(row.phone_number_id, null)
+    }
+  }
+  return verifyWithAccountSecrets(rawBody, signature, ids, secrets)
 }
 
 async function resolveAccountForPhoneNumber(

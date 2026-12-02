@@ -2,8 +2,10 @@ import crypto from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   parseAppSecrets,
+  payloadPhoneNumberIds,
   verifyMetaWebhookSignature,
   verifyTokenMatches,
+  verifyWithAccountSecrets,
 } from "./webhook-signature";
 
 const SECRET = process.env.META_APP_SECRET!;
@@ -148,5 +150,39 @@ describe("verifyTokenMatches", () => {
   it("does not treat NUL padding as equal", () => {
     expect(verifyTokenMatches("abc", "\0abc")).toBe(false);
     expect(verifyTokenMatches("abc", "abc\0")).toBe(false);
+  });
+});
+
+describe("per-account app secrets", () => {
+  const payload = (...ids: string[]) =>
+    JSON.stringify({
+      entry: ids.map((id) => ({ changes: [{ value: { metadata: { phone_number_id: id } } }] })),
+    });
+
+  it("reads unique phone number ids and ignores junk", () => {
+    expect(payloadPhoneNumberIds(payload("111", "222", "111"))).toEqual(["111", "222"]);
+    expect(payloadPhoneNumberIds("not json")).toEqual([]);
+    expect(payloadPhoneNumberIds(JSON.stringify({ entry: "x" }))).toEqual([]);
+  });
+
+  it("accepts a body signed with the account's own secret", () => {
+    const body = payload("111");
+    const map = new Map([["111", "tester-secret"]]);
+    expect(verifyWithAccountSecrets(body, signedHeader(body, "tester-secret"), ["111"], map)).toBe(true);
+  });
+
+  it("rejects a wrong secret, a missing secret or no ids", () => {
+    const body = payload("111");
+    const sig = signedHeader(body, "tester-secret");
+    expect(verifyWithAccountSecrets(body, signedHeader(body, "other"), ["111"], new Map([["111", "tester-secret"]]))).toBe(false);
+    expect(verifyWithAccountSecrets(body, sig, ["111"], new Map([["111", null]]))).toBe(false);
+    expect(verifyWithAccountSecrets(body, sig, [], new Map())).toBe(false);
+    expect(verifyWithAccountSecrets(body, null, ["111"], new Map([["111", "tester-secret"]]))).toBe(false);
+  });
+
+  it("rejects a payload that mixes in another account's number", () => {
+    const body = payload("111", "222");
+    const map = new Map([["111", "tester-secret"], ["222", "victim-secret"]]);
+    expect(verifyWithAccountSecrets(body, signedHeader(body, "tester-secret"), ["111", "222"], map)).toBe(false);
   });
 });
